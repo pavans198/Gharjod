@@ -449,6 +449,8 @@ const toggleSave = id => {
         property_type: data.get('property_type'),
         price: Number(data.get('price')),
         area_sqft: data.get('area_sqft') || null,
+        bedrooms: Number(data.get('bedrooms') || 0),
+        bathrooms: Number(data.get('bathrooms') || 0),
         location: data.get('location'),
         image_url: data.get('image_url') || null
       };
@@ -912,7 +914,7 @@ const toggleSave = id => {
             <span className="brandIcon">
               <Home size={20}/>
             </span>
-            Estate<span>Hub</span>
+            Ghar<span>Jod</span>
           </a>
 
           <p>Find a place to call home.</p>
@@ -1644,6 +1646,17 @@ const toggleSave = id => {
                     min="1"
                     placeholder="Area"
                   />
+                </label>
+              </div>
+
+              <div className="formRow">
+                <label>
+                  Bedrooms
+                  <input name="bedrooms" type="number" min="0" step="1" placeholder="e.g. 2" />
+                </label>
+                <label>
+                  Bathrooms
+                  <input name="bathrooms" type="number" min="0" step="1" placeholder="e.g. 2" />
                 </label>
               </div>
 
