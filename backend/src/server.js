@@ -1,4 +1,8 @@
 ﻿import express from 'express';
+import fs from 'fs';
+import crypto from 'crypto';
+import { fileURLToPath } from 'url';
+import { auth, agent } from './middleware/auth.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
@@ -58,6 +62,35 @@ function checkListing(req, res, next) {
   next();
 }
 app.use('/api/properties', checkListing);
+
+const uploadDir = fileURLToPath(new URL('../uploads/', import.meta.url));
+fs.mkdirSync(uploadDir, { recursive: true });
+app.use('/uploads', (req, res, next) => {
+  res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+}, express.static(uploadDir));
+
+app.post('/api/upload', auth, agent,
+  express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '3mb' }),
+  (req, res, next) => {
+    const b = req.body;
+    let ext = null;
+    if (Buffer.isBuffer(b) && b.length > 12) {
+      if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) ext = 'jpg';
+      else if (b.toString('hex', 0, 4) === '89504e47') ext = 'png';
+      else if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') ext = 'webp';
+    }
+    if (!ext) return res.status(400).json({ message: 'Only JPG, PNG or WEBP photos are allowed' });
+    const name = crypto.randomUUID() + '.' + ext;
+    fs.writeFile(uploadDir + name, b, err => {
+      if (err) return next(err);
+      res.status(201).json({ url: req.protocol + '://' + req.get('host') + '/uploads/' + name });
+    });
+  });
+app.use('/api/upload', (err, req, res, next) => {
+  if (err.type === 'entity.too.large') return res.status(413).json({ message: 'Photo must be under 3 MB' });
+  next(err);
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);

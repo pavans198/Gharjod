@@ -407,6 +407,28 @@ await loadAgentListings();
       window.alert(error.message || 'Could not delete listing');
     }
   };
+const uploadPhoto = async e => {
+  const input = e.target;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    const response = await fetch(API_URL + '/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': file.type,
+        Authorization: 'Bearer ' + localStorage.getItem('gharjod_token')
+      },
+      body: file
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Upload failed');
+    input.form.elements.namedItem('image_url').value = data.url;
+    window.alert('Photo uploaded. Now save the listing.');
+  } catch (error) {
+    input.value = '';
+    window.alert(error.message || 'Upload failed');
+  }
+};
 const getSavedKey = () => `gharjod_saved_${authUser?.id || 'guest'}`;
 
 useEffect(() => {
@@ -1365,6 +1387,11 @@ const toggleSave = id => {
               </label>
 
               <label>
+                Upload photo (JPG, PNG, WEBP, max 3 MB)
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPhoto} />
+              </label>
+
+              <label>
                 Image URL
                 <input
                   name="image_url"
@@ -1667,6 +1694,11 @@ const toggleSave = id => {
                   required
                   placeholder="Area, city"
                 />
+              </label>
+
+              <label>
+                Upload photo (JPG, PNG, WEBP, max 3 MB)
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPhoto} />
               </label>
 
               <label>
