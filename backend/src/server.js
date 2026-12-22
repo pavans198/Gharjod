@@ -35,6 +35,30 @@ app.get('/api/health', (req, res) =>
 );
 
 app.use('/api/auth/login', loginLimiter);
+const enquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: { message: 'Too many enquiries. Please try again later.' }
+});
+app.post('/api/enquiries', enquiryLimiter);
+
+function checkListing(req, res, next) {
+  if (req.method !== 'POST' && req.method !== 'PUT') return next();
+  const b = req.body || {};
+  const bad = message => res.status(400).json({ message });
+  const text = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
+  if (!text(b.title, 200) || !text(b.location, 200)) return bad('Title and location are required (max 200 characters)');
+  if (!['Buy', 'Rent'].includes(b.purpose)) return bad('Purpose must be Buy or Rent');
+  if (!text(b.property_type, 60)) return bad('Property type is required');
+  if (!(Number(b.price) > 0 && Number(b.price) < 1e12)) return bad('Price must be a positive number');
+  for (const k of ['area_sqft', 'bedrooms', 'bathrooms']) {
+    if (b[k] && !(Number.isInteger(Number(b[k])) && Number(b[k]) >= 0 && Number(b[k]) <= 1000000)) return bad(k + ' must be a whole number, 0 or more');
+  }
+  if (b.image_url && !/^https?:\/\//i.test(b.image_url)) return bad('Image URL must start with http or https');
+  next();
+}
+app.use('/api/properties', checkListing);
+
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/enquiries', enquiryRoutes);

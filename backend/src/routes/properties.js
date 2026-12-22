@@ -63,8 +63,8 @@ router.put('/:id', auth, agent, async (req, res) => {
     res.status(500).json({ message: 'Could not update listing' });
   }
 });
-router.get('/admin/pending',auth,admin,async(req,res)=>{const [r]=await pool.execute('SELECT p.*,u.name AS agent_name,u.email FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.status="pending" ORDER BY p.created_at');res.json(r);});
-router.patch('/:id/status',auth,admin,async(req,res)=>{const {status}=req.body||{};if(!['approved','rejected'].includes(status))return res.status(400).json({message:'Status must be approved or rejected'});await pool.execute('UPDATE properties SET status=? WHERE id=?',[status,req.params.id]);res.json({message:`Listing ${status}`});});
+router.get('/admin/pending',auth,admin,async(req,res)=>{try{const [r]=await pool.execute('SELECT p.*,u.name AS agent_name,u.email FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.status="pending" ORDER BY p.created_at');res.json(r);}catch(e){console.error('Admin pending error:',e);res.status(500).json({message:'Could not load pending listings'});}});
+router.patch('/:id/status',auth,admin,async(req,res)=>{try{const {status}=req.body||{};if(!['approved','rejected'].includes(status))return res.status(400).json({message:'Status must be approved or rejected'});await pool.execute('UPDATE properties SET status=? WHERE id=?',[status,req.params.id]);res.json({message:`Listing ${status}`});}catch(e){console.error('Status update error:',e);res.status(500).json({message:'Could not update status'});}});
 router.delete('/:id', auth, agent, async (req, res) => {
   try {
     const [result] = await pool.execute(

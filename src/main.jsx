@@ -6,6 +6,7 @@ import {
   Home, Phone, MessageCircle, ShieldCheck
 } from 'lucide-react';
 import './style.css';
+import './session.js';
 import './effects.js';
 import './theme3d.css';
 import AuthModal from './AuthModal.jsx';
