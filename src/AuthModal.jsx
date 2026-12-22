@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { X, LogIn, UserPlus } from 'lucide-react';
 
-const API_URL = 'http://localhost:5000/api';
+import { API_URL } from './api.js';
 
 export default function AuthModal({ mode, onClose, onSuccess }) {
   const [tab, setTab] = useState(mode || 'login');

@@ -11,7 +11,7 @@ import './effects.js';
 import './theme3d.css';
 import AuthModal from './AuthModal.jsx';
 
-const API_URL = 'http://localhost:5000/api';
+import { API_URL } from './api.js';
 
 
 const money = n =>
