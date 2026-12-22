@@ -1,0 +1,19 @@
+CREATE DATABASE IF NOT EXISTS estatehub CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE estatehub;
+CREATE TABLE IF NOT EXISTS users (
+ id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL UNIQUE,
+ phone VARCHAR(30), password_hash VARCHAR(255) NOT NULL, role ENUM('customer','agent','admin') DEFAULT 'customer', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS properties (
+ id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NULL, title VARCHAR(200) NOT NULL, description TEXT,
+ purpose ENUM('Buy','Rent') NOT NULL, property_type VARCHAR(60) NOT NULL, price DECIMAL(14,2) NOT NULL,
+ area_sqft INT, bedrooms INT DEFAULT 0, bathrooms INT DEFAULT 0, location VARCHAR(200) NOT NULL,
+ image_url TEXT, status ENUM('pending','approved','rejected') DEFAULT 'pending', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE TABLE IF NOT EXISTS enquiries (
+ id INT AUTO_INCREMENT PRIMARY KEY, property_id INT NOT NULL, user_id INT NULL, name VARCHAR(120) NOT NULL, phone VARCHAR(30) NOT NULL,
+ email VARCHAR(190), message TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(property_id) REFERENCES properties(id) ON DELETE CASCADE,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+);

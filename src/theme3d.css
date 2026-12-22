@@ -1,0 +1,59 @@
+
+body{background:radial-gradient(circle at 12% 8%,#dcefe2 0,transparent 34%),radial-gradient(circle at 90% 30%,#f6ead2 0,transparent 30%),#f7f8f5;background-attachment:fixed}
+.nav{position:sticky;top:10px;z-index:5;background:#ffffffd9;backdrop-filter:blur(14px);border:1px solid #fff;border-radius:18px;box-shadow:0 10px 30px #163b3018}
+.hero{perspective:1400px}
+.hero h1{text-shadow:0 2px 0 #fff,0 12px 28px #163b3026}
+.heroVisual>img{box-shadow:0 35px 60px -18px #163b3070,0 12px 0 -4px #cfe0d4}
+.heroBadge{box-shadow:0 18px 35px #163b3040;animation:float3d 4s ease-in-out infinite}
+@keyframes float3d{50%{transform:translateY(-10px)}}
+.searchBox{border:1px solid #fff;box-shadow:0 30px 55px -20px #163b3050,0 6px 0 #dbe7de}
+.cards{perspective:1200px}
+.propertyCard{border:1px solid #fff;box-shadow:0 18px 35px -18px #163b3055,0 5px 0 #dde7df;transition:transform .35s,box-shadow .35s}
+.cardImage{overflow:hidden}
+.cardImage img{transition:transform .5s}
+.price{color:#14603f}
+.sellBtn,.searchBtn,.contactBtn,.savedBtn{transition:transform .15s,box-shadow .15s}
+.sellBtn{background:linear-gradient(145deg,#23574a,#122f26);box-shadow:0 5px 0 #0a1c16,0 12px 20px #163b3040}
+.searchBtn{background:linear-gradient(145deg,#a3cdb0,#74a284);box-shadow:0 5px 0 #557d63}
+.savedBtn,.contactBtn{box-shadow:0 4px 0 #d3ddd5}
+.sellBtn:active,.searchBtn:active,.savedBtn:active,.contactBtn:active{transform:translateY(4px);box-shadow:none}
+.cta{background:linear-gradient(135deg,#23574a,#10291f);box-shadow:0 35px 60px -25px #163b3090}
+.ctaSteps div{background:#ffffff12;border:1px solid #ffffff22;border-radius:14px;padding:14px 16px}
+.formModal,.detailModal,.agentDashboard{box-shadow:0 45px 90px -20px #00000070;animation:pop3d .3s ease-out}
+@keyframes pop3d{from{opacity:0;transform:perspective(900px) rotateX(8deg) translateY(30px)}}
+.dashboardStat,.dashboardProperty{box-shadow:0 14px 28px -16px #163b3055,0 4px 0 #dde7df}
+@media (hover:hover){
+.heroVisual>img{transform:rotateY(-7deg) rotateX(3deg);transition:transform .5s}
+.heroVisual:hover>img{transform:none}
+.propertyCard:hover{transform:translateY(-10px) rotateX(5deg) rotateY(-4deg);box-shadow:0 35px 50px -20px #163b3070,0 6px 0 #cfe0d4}
+.propertyCard:hover .cardImage img{transform:scale(1.08)}
+}
+@media (max-width:900px){.nav{position:relative;top:0;margin-top:8px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* premium */
+.hero{margin-top:22px;padding:44px 48px;border-radius:32px;background:radial-gradient(circle at 85% 0,#2f6b58 0,transparent 45%),linear-gradient(135deg,#143a2e,#0a1d16);box-shadow:0 40px 70px -30px #0a1d1699,0 8px 0 #cfe0d4;max-width:1224px}
+.hero h1{color:#fff;text-shadow:0 14px 30px #0008}
+.hero h1 em{background:linear-gradient(90deg,#f6d58e,#e8a94c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.hero .eyebrow{color:#f0c674}
+.hero .dot{background:#f0c674;box-shadow:0 0 0 5px #f0c67433}
+.heroText>p{color:#c3d6cc}
+.heroStats div{background:#ffffff14;border:1px solid #ffffff26;border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+.heroStats{gap:14px}
+.heroStats b{color:#fff}
+.heroStats small{color:#a9c3b6}
+.heroVisual>img{box-shadow:0 40px 60px -15px #000a;border:5px solid #ffffff1f}
+.searchWrap{margin-top:-6px}
+.searchBtn{background:linear-gradient(145deg,#f6d58e,#e3a145);box-shadow:0 5px 0 #a9722a;color:#2a1c05}
+.searchTabs button.active{background:linear-gradient(145deg,#23574a,#122f26)}
+.sectionHead h2{font-size:42px}
+.sectionHead h2::after{content:'';display:block;width:70px;height:5px;margin-top:12px;border-radius:5px;background:linear-gradient(90deg,#e8a94c,#f6d58e)}
+.propertyCard{border-radius:24px}
+.cardImage{height:250px}
+.cardImage::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 55%,#0007);pointer-events:none}
+.purposeTag{z-index:1;background:#f6d58e;color:#2a1c05}
+.price{font-size:25px}
+.features span{background:#f1f5f2;padding:7px 10px;border-radius:9px}
+.features{gap:8px;flex-wrap:wrap}
+.detailsBtn{background:#163b30;color:#fff;padding:11px 14px;border-radius:11px}
+@media (max-width:600px){.hero{margin:12px 12px 0;padding:24px 20px;border-radius:24px}.sectionHead h2{font-size:30px}}

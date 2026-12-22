@@ -1,0 +1,24 @@
+import {Router} from 'express';import {pool} from '../db.js';import {auth,admin} from '../middleware/auth.js';
+const router=Router();
+router.get('/',async(req,res)=>{try{const {purpose,type,location,maxPrice}=req.query;let sql='SELECT p.*,u.name AS agent_name,u.phone AS agent_phone FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.status=?';const args=['approved'];if(purpose&&purpose!=='All') {sql+=' AND p.purpose=?';args.push(purpose);}if(type&&type!=='All types'){sql+=' AND p.property_type=?';args.push(type);}if(location){sql+=' AND p.location LIKE ?';args.push('%'+location+'%');}if(maxPrice){sql+=' AND p.price<=?';args.push(Number(maxPrice));}sql+=' ORDER BY p.created_at DESC';const [rows]=await pool.execute(sql,args);res.json(rows);}catch{res.status(500).json({message:'Could not fetch listings'});}});
+router.get('/mine', auth, async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT *
+       FROM properties
+       WHERE user_id = ?
+       ORDER BY created_at DESC`,
+      [req.user.id]
+    );
+
+    res.json(rows);
+  } catch (error) {
+    console.error('My listings error:', error);
+    res.status(500).json({ message: 'Could not fetch your listings' });
+  }
+});
+router.get('/:id',async(req,res)=>{try{const [r]=await pool.execute('SELECT p.*,u.name AS agent_name,u.phone AS agent_phone FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.id=? AND p.status="approved"',[req.params.id]);if(!r.length)return res.status(404).json({message:'Listing not found'});res.json(r[0]);}catch{res.status(500).json({message:'Could not fetch listing'});}});
+router.post('/',auth,async(req,res)=>{try{const b=req.body||{};if(!b.title||!b.location||!b.price||!b.purpose||!b.property_type)return res.status(400).json({message:'Title, location, price, purpose and property type required'});const [r]=await pool.execute('INSERT INTO properties(user_id,title,description,purpose,property_type,price,area_sqft,bedrooms,bathrooms,location,image_url) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[req.user.id,b.title,b.description||'',b.purpose,b.property_type,Number(b.price),b.area_sqft||null,b.bedrooms||0,b.bathrooms||0,b.location,b.image_url||null]);res.status(201).json({message:'Listing submitted for admin approval',id:r.insertId});}catch{res.status(500).json({message:'Could not submit listing'});}});
+router.get('/admin/pending',auth,admin,async(req,res)=>{const [r]=await pool.execute('SELECT p.*,u.name AS agent_name,u.email FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.status="pending" ORDER BY p.created_at');res.json(r);});
+router.patch('/:id/status',auth,admin,async(req,res)=>{const {status}=req.body||{};if(!['approved','rejected'].includes(status))return res.status(400).json({message:'Status must be approved or rejected'});await pool.execute('UPDATE properties SET status=? WHERE id=?',[status,req.params.id]);res.json({message:`Listing ${status}`});});
+export default router;
