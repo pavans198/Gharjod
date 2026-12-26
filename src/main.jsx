@@ -39,11 +39,19 @@ const mapProperty = p => ({
   agent_phone: p.agent_phone || ''
 });
 
+const waNumber = phone => {
+  const digits = String(phone).replace(/\D/g, '').replace(/^0+/, '');
+  return digits.length === 10 ? '91' + digits : digits;
+};
+
 function App() {
   const [purpose, setPurpose] = useState('Buy');
   const [query, setQuery] = useState('');
   const [type, setType] = useState('All types');
   const [max, setMax] = useState('');
+  const [minBeds, setMinBeds] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [sort, setSort] = useState('new');
 const [saved, setSaved] = useState([]);
 const [showSaved, setShowSaved] = useState(false);
 const [modal, setModal] = useState(null);
@@ -111,7 +119,7 @@ const [modal, setModal] = useState(null);
   // Filter properties
  // Filter properties
 const filtered = useMemo(() => {
-  return properties.filter(p =>
+  const list = properties.filter(p =>
     (!showSaved || saved.includes(p.id)) &&
     (purpose === 'All' || p.purpose === purpose) &&
     (type === 'All types' || p.type === type) &&
@@ -120,9 +128,14 @@ const filtered = useMemo(() => {
       p.location.toLowerCase().includes(query.toLowerCase()) ||
       p.title.toLowerCase().includes(query.toLowerCase())
     ) &&
-    (!max || p.price <= Number(max))
+    (!max || p.price <= Number(max)) &&
+    (!minPrice || p.price >= Number(minPrice)) &&
+    (!minBeds || p.beds >= Number(minBeds))
   );
-}, [properties, purpose, type, query, max, saved, showSaved]);
+  if (sort === 'low') list.sort((a, b) => a.price - b.price);
+  if (sort === 'high') list.sort((a, b) => b.price - a.price);
+  return list;
+}, [properties, purpose, type, query, max, saved, showSaved, minPrice, minBeds, sort]);
 
   const loadCustomerEnquiries = async () => {
     if (!authUser || authUser.role !== 'customer') return;
@@ -772,6 +785,29 @@ const toggleSave = id => {
             </div>
           </div>
 
+          <div className="filterBar">
+            <label>Bedrooms
+              <select value={minBeds} onChange={e => setMinBeds(e.target.value)}>
+                <option value="">Any</option>
+                <option value="1">1+</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+              </select>
+            </label>
+            <label>Min price
+              <input type="number" min="0" value={minPrice} placeholder="Any" onChange={e => setMinPrice(e.target.value)} />
+            </label>
+            <label>Sort by
+              <select value={sort} onChange={e => setSort(e.target.value)}>
+                <option value="new">Newest</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+              </select>
+            </label>
+            <button type="button" onClick={() => { setQuery(''); setType('All types'); setMax(''); setMinBeds(''); setMinPrice(''); setSort('new'); }}>Reset</button>
+          </div>
+
           {loading && (
             <div className="empty">
               Loading properties...
@@ -856,6 +892,16 @@ const toggleSave = id => {
                           {p.area.toLocaleString()} sqft
                         </span>
                       </div>
+
+                      {p.agent_phone && (
+                        <div className="quickContact">
+                          <a href={'tel:' + p.agent_phone}><Phone size={15}/> Call</a>
+                          <a className="wa" target="_blank" rel="noopener noreferrer"
+                            href={'https://wa.me/' + waNumber(p.agent_phone) + '?text=' + encodeURIComponent('Hello, I am interested in ' + p.title + ' at ' + p.location + '.')}>
+                            <MessageCircle size={15}/> WhatsApp
+                          </a>
+                        </div>
+                      )}
 
                       <div className="cardBottom">
                         <button
@@ -1512,7 +1558,7 @@ const toggleSave = id => {
                       );
 
                       window.open(
-                        `https://wa.me/${detail.agent_phone.replace(/\D/g, '')}?text=${message}`,
+                        `https://wa.me/${waNumber(detail.agent_phone)}?text=${message}`,
                         '_blank'
                       );
                     } else {

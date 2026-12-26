@@ -57,3 +57,11 @@ body{background:radial-gradient(circle at 12% 8%,#dcefe2 0,transparent 34%),radi
 .features{gap:8px;flex-wrap:wrap}
 .detailsBtn{background:#163b30;color:#fff;padding:11px 14px;border-radius:11px}
 @media (max-width:600px){.hero{margin:12px 12px 0;padding:24px 20px;border-radius:24px}.sectionHead h2{font-size:30px}}
+
+.filterBar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;background:#fff;padding:16px 18px;margin-bottom:26px;border-radius:18px;box-shadow:0 14px 30px -18px #163b3055,0 4px 0 #dde7df}
+.filterBar label{display:grid;gap:6px;font-size:12px;font-weight:800;color:#566a5e;flex:1;min-width:140px}
+.filterBar select,.filterBar input{width:100%;padding:11px;border:1px solid #e2e9e3;border-radius:10px;background:#fff;color:#243d31}
+.filterBar button{padding:12px 20px;border-radius:10px;background:#163b30;color:#fff;font-weight:700}
+.quickContact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.quickContact a{display:flex;justify-content:center;align-items:center;gap:7px;padding:10px;border-radius:10px;font-size:13px;font-weight:800;background:#eff5f0;color:#28513b}
+.quickContact a.wa{background:#1f8f4e;color:#fff}
