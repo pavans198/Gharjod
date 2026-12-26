@@ -1,4 +1,5 @@
 ﻿import express from 'express';
+import profileRoutes from './routes/profile.js';
 import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
@@ -92,6 +93,7 @@ app.use('/api/upload', (err, req, res, next) => {
   next(err);
 });
 
+app.use('/api/profile', profileRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/enquiries', enquiryRoutes);

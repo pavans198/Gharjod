@@ -6,6 +6,8 @@ import {
   Home, Phone, MessageCircle, ShieldCheck
 } from 'lucide-react';
 import './style.css';
+import './pages.css';
+import Profile from './Profile.jsx';
 import './session.js';
 import './effects.js';
 import './theme3d.css';
@@ -544,6 +546,7 @@ const toggleSave = id => {
         </div>
 
         <div className="navright">
+          {authUser && <Profile onSaved={setAuthUser} />}
 <button
   className="savedBtn"
   onClick={() => {
@@ -1492,6 +1495,8 @@ const toggleSave = id => {
 
             <img
               className="detailImg"
+              title="Click to see the full photo"
+              onClick={e => e.currentTarget.classList.toggle('full')}
               src={detail.image}
               alt={detail.title}
             />
@@ -1629,6 +1634,25 @@ const toggleSave = id => {
                   <p>Only customer accounts can submit enquiries while logged in.</p>
                 )}
               </div>
+
+              {properties.some(x => x.id !== detail.id && x.type === detail.type) && (
+                <div className="similar">
+                  <h3>Similar properties</h3>
+                  <div className="similarGrid">
+                    {properties.filter(x => x.id !== detail.id && x.type === detail.type).slice(0, 3).map(x => (
+                      <button type="button" key={x.id} onClick={e => {
+                        e.currentTarget.closest('.detailModal').scrollTo({ top: 0, behavior: 'smooth' });
+                        setEnquiryStatus('');
+                        setDetail(x);
+                      }}>
+                        <img src={x.image} alt="" />
+                        <b>{x.priceLabel}</b>
+                        <span>{x.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <small className="disclaimer">
                 Independently verify listing details and owner credentials.

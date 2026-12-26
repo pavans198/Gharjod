@@ -1,0 +1,23 @@
+
+.profileBtn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#23574a,#122f26);color:#f6d58e;box-shadow:0 4px 0 #0a1c16;align-self:center}
+.note{padding:11px 14px;border-radius:10px;background:#fdf3da;color:#6b4a0b;font-weight:700}
+.detailModal{max-width:900px}
+.detailImg{height:400px;cursor:zoom-in}
+.detailImg.full{height:auto;max-height:80vh;object-fit:contain;background:#0d1f19;cursor:zoom-out}
+.similarGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.similarGrid button{display:grid;gap:5px;text-align:left;padding:8px;border-radius:14px;background:#f1f5f2;color:#173b30;transition:transform .2s}
+.similarGrid button:hover{transform:translateY(-4px)}
+.similarGrid img{width:100%;height:100px;object-fit:cover;border-radius:10px}
+.similarGrid span{font-size:12px}
+.formModal{border-top:6px solid #e8a94c}
+.formModal form+form{margin-top:28px;padding-top:22px;border-top:1px solid #e4e9e4}
+.listingForm input,.listingForm select,.listingForm textarea,.enquiryInput{width:100%;border:1.5px solid #dbe5de;border-radius:12px;padding:13px;background:#f8faf8;transition:border-color .2s,box-shadow .2s}
+.listingForm input:focus,.listingForm select:focus,.listingForm textarea:focus,.enquiryInput:focus{outline:none;border-color:#23574a;box-shadow:0 0 0 4px #23574a22;background:#fff}
+.agentDashboard{background:linear-gradient(180deg,#eef5f0,#fff 180px);border-top:6px solid #23574a}
+.dashboardProperty{background:#fff;border:1px solid #e3ebe5;border-left:5px solid #e8a94c;border-radius:14px;padding:16px;transition:transform .2s}
+.dashboardProperty:hover{transform:translateY(-3px)}
+.navright button{white-space:nowrap}
+@media (max-width:1280px){.navlinks{display:none}.navright{margin-left:auto}}
+@media (max-width:900px){.navright .savedBtn{display:none}.navright{margin-right:12px}}
+@media (max-width:600px){.navright .sellBtn{display:none}.brand small{display:none}}
+@media (max-width:600px){.similarGrid{grid-template-columns:1fr}.detailImg{height:230px}}
