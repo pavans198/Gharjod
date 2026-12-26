@@ -1,4 +1,6 @@
 ﻿import express from 'express';
+import { security } from './security.js';
+import adminRoutes from './routes/admin.js';
 import profileRoutes from './routes/profile.js';
 import fs from 'fs';
 import crypto from 'crypto';
@@ -23,7 +25,8 @@ app.use(cors({
   origin: (process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:5174').split(',')
 }));
 
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '100kb' }));
+app.use(security);
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -94,6 +97,7 @@ app.use('/api/upload', (err, req, res, next) => {
 });
 
 app.use('/api/profile', profileRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/enquiries', enquiryRoutes);

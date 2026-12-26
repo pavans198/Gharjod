@@ -6,6 +6,8 @@ import {
   Home, Phone, MessageCircle, ShieldCheck
 } from 'lucide-react';
 import './style.css';
+import './dashboard.css';
+import { AgentExtras, CustomerExtras, AdminExtras } from './DashExtras.jsx';
 import './pages.css';
 import Profile from './Profile.jsx';
 import './session.js';
@@ -1017,6 +1019,9 @@ const toggleSave = id => {
               </div>
             </div>
 
+            <AgentExtras listings={agentListings} enquiries={agentEnquiries}
+              onAdd={() => { setDashboardOpen(false); setModal('add'); }} />
+
             {dashboardLoading ? (
               <p className="dashboardMessage">Loading your listings...</p>
             ) : dashboardError ? (
@@ -1160,6 +1165,10 @@ const toggleSave = id => {
               </div>
             </div>
 
+            <CustomerExtras properties={properties} saved={saved}
+              onBrowse={() => { setCustomerDashboardOpen(false); setTimeout(() => document.getElementById('listings').scrollIntoView({ behavior: 'smooth' }), 100); }}
+              onOpen={p => { setCustomerDashboardOpen(false); setDetail(p); }} />
+
             <div className="dashboardListingSection">
               <h3>My Profile</h3>
               <div className="dashboardProperty">
@@ -1254,6 +1263,8 @@ const toggleSave = id => {
                 </button>
               </div>
             </div>
+
+            <AdminExtras refreshKey={adminPendingListings} />
 
             {adminError && (
               <p className="dashboardMessage dashboardError">
