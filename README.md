@@ -1,43 +1,30 @@
-# GharJod
+# GharJod - Property Buy and Rent Portal
 
-A responsive real estate listing frontend prototype and Express/MySQL API scaffold.
+## Features
+- Register and login: Customer, Agent, Admin
+- Search and filter by location, type, price and bedrooms; sort by price
+- Save properties, property page with similar properties
+- Call, WhatsApp and enquiry to the agent
+- Agent: add, edit, delete listings, upload photo, view enquiries
+- Admin: approve or reject listings
+- Profile update and password change
 
-## Frontend
-From project root:
-```bash
-npm install
-npm run dev
-```
+## Technology
+- Frontend: React, Vite, CSS
+- Backend: Node.js, Express
+- Database: MySQL
+- Security: JWT login, bcrypt password hashing, rate limiting, Helmet
 
-## Backend setup
-1. Install MySQL (XAMPP is fine).
-2. Import `backend/schema.sql` in phpMyAdmin.
-3. In `backend`, copy `.env.example` to `.env`, update DB credentials and a strong JWT secret.
-4. Install and run:
-```bash
-cd backend
-npm install
-npm run dev
-```
-API runs at `http://localhost:5000`.
+## How to run
+1. Import backend/schema.sql in MySQL Workbench (only for a new database).
+2. Create backend/.env with DB_HOST, DB_USER, DB_PASSWORD, DB_NAME and JWT_SECRET.
+3. Backend: cd backend, npm install, npm run dev
+4. Frontend: npm install, npm run dev
+5. Open http://localhost:5173
 
-## API routes
-- `GET /api/health`
-- `POST /api/auth/register` (agent account)
-- `POST /api/auth/login`
-- `GET /api/properties` (approved listings; optional query params: purpose, type, location, maxPrice)
-- `GET /api/properties/:id`
-- `POST /api/properties` (agent token; pending moderation)
-- `GET /api/properties/admin/pending` (admin token)
-- `PATCH /api/properties/:id/status` (admin token; approved/rejected)
-- `POST /api/enquiries`
-- `GET /api/enquiries` (admin token)
+## Create an admin
+Register a normal account, then run in MySQL Workbench:
+UPDATE users SET role='admin' WHERE email='your-email';
 
-## Admin bootstrap
-Create an account through register, then manually promote its role to admin in MySQL:
-```sql
-UPDATE users SET role='admin' WHERE email='your-email@example.com';
-```
-
-## Notes
-This scaffold is not yet wired to the prototype frontend and does not include image upload/storage, deployment, production security review, password reset, CAPTCHA, or admin UI. Image URLs are used for now. Do not deploy with sample secrets.
+## Future scope
+Map view, email notifications, password reset, cloud photo storage.
