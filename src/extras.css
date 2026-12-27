@@ -1,0 +1,15 @@
+.localities{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:1100px;margin:20px auto 0;padding:0 16px;font-size:14px}
+html .localities button{border:1px solid #d6dfda;background:#fff;color:#17251f;border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit}
+html .localities button.on,html .localities button:hover{background:#0f5c45;border-color:#0f5c45;color:#fff}
+.shareRow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+html .shareRow a,html .shareRow button,html .reportForm button,html .reportItem button{border:1px solid #d6dfda;background:#fff;color:#0f5c45;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+html .shareRow .reportLink{border-color:transparent;color:#a33;margin-left:auto}
+.reportForm{display:grid;gap:8px;margin-bottom:12px}
+.reportForm select,.reportForm textarea,.emiInputs input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #d6dfda;border-radius:10px;font:inherit}
+.emiBox{border:1px solid #d6dfda;border-radius:12px;padding:16px;margin:16px 0}
+.emiBox h3{margin:0 0 10px}
+.emiInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;font-size:13px}
+.emiResult b{font-size:22px;color:#0f5c45}
+html .reportsPanel{max-height:85vh;overflow:auto}
+.reportItem{border-top:1px solid #d6dfda;padding:12px 0}
+.reportItem div{display:flex;gap:8px;margin-top:8px}

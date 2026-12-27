@@ -16,6 +16,7 @@ import { site } from './site.js';
 import featuredRoutes from './routes/featured.js';
 import passwordRoutes from './routes/password.js';
 import propertyRoutes from './routes/properties.js';
+import reportRoutes from './routes/reports.js';
 import enquiryRoutes from './routes/enquiries.js';
 
 dotenv.config();
@@ -106,6 +107,7 @@ app.use('/api/auth', passwordRoutes);
 app.use('/api/featured', featuredRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
+app.use('/api/reports', reportRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 
 app.use((err, req, res, next) => {

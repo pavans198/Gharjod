@@ -15,6 +15,7 @@ import './featured.js';
 import './reset.js';
 import './effects.js';
 import AuthModal from './AuthModal.jsx';
+import { Localities, DeepLink, DetailExtras, ReportsButton } from './Extras.jsx';
 
 import { API_URL } from './api.js';
 import './ui.css';
@@ -572,6 +573,7 @@ const toggleSave = id => {
             </button>
           )}
 
+          {authUser?.role === 'admin' && <ReportsButton />}
           {authUser && authUser.role === 'agent' && (
             <button
               className="savedBtn"
@@ -643,6 +645,7 @@ const toggleSave = id => {
             <button onClick={() => { setMenu(false); setAuthMode('login'); }}>Login</button>
             <button onClick={() => { setMenu(false); setAuthMode('register'); }}>Register</button>
           </>)}
+          {authUser?.role === 'admin' && <ReportsButton />}
           {authUser?.role === 'admin' && <button onClick={() => { setMenu(false); loadAdminPendingListings(); }}>Admin Panel</button>}
           {authUser?.role === 'agent' && <button onClick={() => { setMenu(false); loadAgentListings(); }}>Agent Dashboard</button>}
           {authUser?.role === 'customer' && <button onClick={() => { setMenu(false); loadCustomerEnquiries(); }}>Customer Dashboard</button>}
@@ -775,6 +778,9 @@ const toggleSave = id => {
             </button>
           </form>
         </section>
+
+        <Localities value={query} onPick={setQuery} />
+        <DeepLink properties={properties} onOpen={setDetail} />
 
         {/* LISTINGS */}
         <section className="listings" id="listings">
@@ -1590,6 +1596,8 @@ const toggleSave = id => {
                   WhatsApp enquiry
                 </button>
               </div>
+
+              <DetailExtras property={detail} />
 
               <div className="enquiryForm">
                 <h3>Send Property Enquiry</h3>
