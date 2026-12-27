@@ -7,3 +7,6 @@ dist/
 .DS_Store
 
 backend/uploads/
+
+*.before-*
+src/background.old.css

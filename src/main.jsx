@@ -11,6 +11,7 @@ import { AgentExtras, CustomerExtras, AdminExtras } from './DashExtras.jsx';
 import './pages.css';
 import Profile from './Profile.jsx';
 import './session.js';
+import './featured.js';
 import './reset.js';
 import './effects.js';
 import AuthModal from './AuthModal.jsx';
@@ -38,7 +39,7 @@ const mapProperty = p => ({
   baths: Number(p.bathrooms || 0),
   area: Number(p.area_sqft || 0),
   image: p.image_url || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85',
-  tag: 'Listing',
+  tag: new Date(p.featured_until) > new Date() ? 'Featured' : 'Listing',
   description: p.description || 'Property details not provided.',
   agent_name: p.agent_name || '',
   agent_phone: p.agent_phone || ''
@@ -139,6 +140,7 @@ const filtered = useMemo(() => {
   );
   if (sort === 'low') list.sort((a, b) => a.price - b.price);
   if (sort === 'high') list.sort((a, b) => b.price - a.price);
+  list.sort((a, b) => (b.tag === 'Featured') - (a.tag === 'Featured'));
   return list;
 }, [properties, purpose, type, query, max, saved, showSaved, minPrice, minBeds, sort]);
 
