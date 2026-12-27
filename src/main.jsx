@@ -11,11 +11,12 @@ import { AgentExtras, CustomerExtras, AdminExtras } from './DashExtras.jsx';
 import './pages.css';
 import Profile from './Profile.jsx';
 import './session.js';
+import './reset.js';
 import './effects.js';
-import './theme3d.css';
 import AuthModal from './AuthModal.jsx';
 
 import { API_URL } from './api.js';
+import './ui.css';
 
 
 const money = n =>
@@ -993,6 +994,7 @@ const toggleSave = id => {
           <p>Find a place to call home.</p>
 
           <div className="footNote">
+            <a href="/privacy.html">Privacy Policy</a> | <a href="/terms.html">Terms of Use</a><br/>
             © 2026 GharJod · Demo listing platform.
             Listings are illustrative. Independently verify property
             ownership, pricing, title, approvals and agent credentials.

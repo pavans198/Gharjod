@@ -12,6 +12,7 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from './db.js';
 import authRoutes from './routes/auth.js';
+import passwordRoutes from './routes/password.js';
 import propertyRoutes from './routes/properties.js';
 import enquiryRoutes from './routes/enquiries.js';
 
@@ -98,6 +99,7 @@ app.use('/api/upload', (err, req, res, next) => {
 
 app.use('/api/profile', profileRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/auth', passwordRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/enquiries', enquiryRoutes);

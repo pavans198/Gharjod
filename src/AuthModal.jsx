@@ -167,6 +167,14 @@ export default function AuthModal({ mode, onClose, onSuccess }) {
             />
           </label>
 
+          {tab === 'login' && (
+            <button type="button" className="linkBtn" onClick={() => { onClose(); window.dispatchEvent(new Event('gj-forgot')); }}>
+              Forgot password?
+            </button>
+          )}
+          {tab === 'register' && (
+            <p className="formIntro">By creating an account you agree to our <a href="/terms.html" target="_blank">Terms</a> and <a href="/privacy.html" target="_blank">Privacy Policy</a>.</p>
+          )}
           {error && (
             <div className="authError">
               {error}
