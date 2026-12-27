@@ -12,6 +12,7 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from './db.js';
 import authRoutes from './routes/auth.js';
+import { site } from './site.js';
 import featuredRoutes from './routes/featured.js';
 import passwordRoutes from './routes/password.js';
 import propertyRoutes from './routes/properties.js';
@@ -21,6 +22,7 @@ dotenv.config();
 
 const app = express();
 
+site(app);
 app.use(helmet());
 
 app.use(cors({

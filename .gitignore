@@ -10,3 +10,6 @@ backend/uploads/
 
 *.before-*
 src/background.old.css
+
+backend/backups/
+!.env.production
