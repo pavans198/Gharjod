@@ -97,6 +97,7 @@ router.post('/login', async (req, res) => {
 
     const token = jwt.sign(
       {
+        v: user.password_hash.slice(-12),
         id: user.id,
         role: user.role,
         name: user.name

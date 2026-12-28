@@ -1,0 +1,13 @@
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+html .thumbs button{position:relative;padding:0;border:1px solid #d6dfda;border-radius:10px;overflow:hidden;width:92px;height:68px;cursor:pointer;background:#eef3f0}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs i{position:absolute;top:3px;right:3px;background:#000a;color:#fff;border-radius:6px;padding:0 6px;font-style:normal;font-size:12px}
+.lightbox{position:fixed;inset:0;z-index:9999;background:#000d;display:grid;place-items:center;cursor:zoom-out}
+.lightbox img{max-width:94vw;max-height:92vh}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{background:#eef3f0;color:#0f5c45;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+html .formModal.more{max-height:90vh;overflow:auto}
+.more select{display:block;width:100%;padding:9px;border:1px solid #d6dfda;border-radius:10px;font:inherit;margin:6px 0 12px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:14px}
+html .checks label{display:flex;flex-direction:row;align-items:center;gap:8px}
+html .checks input{width:auto;margin:0}

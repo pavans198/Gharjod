@@ -1,0 +1,14 @@
+html .authModal.pro{max-height:92vh;overflow:auto;width:min(430px,94vw)}
+.pass{position:relative;display:block}
+html .pass input{width:100%;box-sizing:border-box;padding-right:44px}
+html .pass .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;cursor:pointer;color:#5b6b63}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html .roles button{border:1px solid #d6dfda;background:#fff;border-radius:10px;padding:11px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:#17251f}
+html .roles button.on{border-color:#0f5c45;background:#eef6f2;color:#0f5c45}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.meter i{height:5px;border-radius:4px;background:#e3eae6}
+.meter.s1 i:nth-child(-n+1){background:#c0392b}
+.meter.s2 i:nth-child(-n+2){background:#d98b1f}
+.meter.s3 i:nth-child(-n+3),.meter.s4 i{background:#0f7a55}
+.caps{color:#a35b00}
+.notice{color:#0f5c45;font-weight:600}

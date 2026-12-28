@@ -16,6 +16,9 @@ import { site } from './site.js';
 import featuredRoutes from './routes/featured.js';
 import passwordRoutes from './routes/password.js';
 import propertyRoutes from './routes/properties.js';
+import bizRoutes, { planLimit } from './routes/biz.js';
+import trustRoutes from './routes/trust.js';
+import detailRoutes from './routes/details.js';
 import reportRoutes from './routes/reports.js';
 import enquiryRoutes from './routes/enquiries.js';
 
@@ -32,8 +35,11 @@ app.use(cors({
 
 app.use(express.json({ limit: '100kb' }));
 app.use(security);
+app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 900, message: { message: 'Too many requests. Try again later.' } }));
+app.use('/api/upload', rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, message: { message: 'Too many uploads. Try again later.' } }));
 
 const loginLimiter = rateLimit({
+  skipSuccessfulRequests: true,
   windowMs: 15 * 60 * 1000,
   limit: 5,
   standardHeaders: 'draft-8',
@@ -106,7 +112,11 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/auth', passwordRoutes);
 app.use('/api/featured', featuredRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/properties', planLimit);
 app.use('/api/properties', propertyRoutes);
+app.use('/api/biz', bizRoutes);
+app.use('/api/trust', trustRoutes);
+app.use('/api/details', detailRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 

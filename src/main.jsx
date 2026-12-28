@@ -15,6 +15,9 @@ import './featured.js';
 import './reset.js';
 import './effects.js';
 import AuthModal from './AuthModal.jsx';
+import { uploadPhotos, saveExtras, NewListingFields, EditExtras, EnquiryWhatsApp, BizName, TypeChips, Plans } from './Biz.jsx';
+import { TrustRow, CompareBar, LeadStatus, AgentsButton } from './Trust.jsx';
+import { PropertyMore, ListingDetails } from './Listing.jsx';
 import { Localities, DeepLink, DetailExtras, ReportsButton } from './Extras.jsx';
 
 import { API_URL } from './api.js';
@@ -213,6 +216,7 @@ const filtered = useMemo(() => {
       }
 
       setEnquiryStatus('Enquiry submitted successfully!');
+      window.dispatchEvent(new CustomEvent('gj-enquiry', { detail: { property: detail, name: authUser?.name || enquiryName, phone: enquiryPhone, email: authUser?.email || enquiryEmail, message: enquiryMessage } }));
 
       setEnquiryName('');
       setEnquiryPhone('');
@@ -497,6 +501,8 @@ const toggleSave = id => {
         location: data.get('location'),
         image_url: data.get('image_url') || null
       };
+      const photos = await uploadPhotos(data);
+      if (!payload.image_url && photos[0]) payload.image_url = photos[0];
 
       const response = await fetch(`${API_URL}/properties`, {
         method: 'POST',
@@ -513,6 +519,7 @@ const toggleSave = id => {
         throw new Error(result.message || 'Property submission failed');
       }
 
+      await saveExtras(result.id, data, photos);
       setListingMessage(result.message || 'Property submitted successfully!');
       form.reset();
 
@@ -574,6 +581,7 @@ const toggleSave = id => {
           )}
 
           {authUser?.role === 'admin' && <ReportsButton />}
+          {authUser?.role === 'admin' && <AgentsButton />}
           {authUser && authUser.role === 'agent' && (
             <button
               className="savedBtn"
@@ -589,19 +597,19 @@ const toggleSave = id => {
           )}
 
           {authUser ? (
-            <button className="savedBtn" onClick={() => {
+            <button className="savedBtn logoutBtn" onClick={() => {
               localStorage.removeItem('gharjod_token');
               localStorage.removeItem('gharjod_user');
               setAuthUser(null);
             }}>
-              Logout ({authUser.name})
+              <span className="avatar">{authUser.name.charAt(0).toUpperCase()}</span> Logout
             </button>
           ) : (
             <>
-              <button className="savedBtn" onClick={() => setAuthMode('login')}>
+              <button className="savedBtn loginBtn" onClick={() => setAuthMode('login')}>
                 Login
               </button>
-              <button className="savedBtn" onClick={() => setAuthMode('register')}>
+              <button className="savedBtn joinBtn" onClick={() => setAuthMode('register')}>
                 Register
               </button>
             </>
@@ -646,6 +654,7 @@ const toggleSave = id => {
             <button onClick={() => { setMenu(false); setAuthMode('register'); }}>Register</button>
           </>)}
           {authUser?.role === 'admin' && <ReportsButton />}
+          {authUser?.role === 'admin' && <AgentsButton />}
           {authUser?.role === 'admin' && <button onClick={() => { setMenu(false); loadAdminPendingListings(); }}>Admin Panel</button>}
           {authUser?.role === 'agent' && <button onClick={() => { setMenu(false); loadAgentListings(); }}>Agent Dashboard</button>}
           {authUser?.role === 'customer' && <button onClick={() => { setMenu(false); loadCustomerEnquiries(); }}>Customer Dashboard</button>}
@@ -750,7 +759,7 @@ const toggleSave = id => {
                   <option>All types</option>
                   <option>Apartment</option>
                   <option>Villa</option>
-                  <option>Commercial</option>
+                  <option>Commercial</option><option>House</option><option>Farm land</option><option>Shop</option><option>Mall shop</option><option>Office</option><option>Godown</option><option>Hotel room</option><option>PG</option>
                   <option>Plot</option>
                 </select>
               </div>
@@ -781,6 +790,10 @@ const toggleSave = id => {
 
         <Localities value={query} onPick={setQuery} />
         <DeepLink properties={properties} onOpen={setDetail} />
+
+        <CompareBar properties={properties} />
+
+        <TypeChips value={type} onPick={setType} />
 
         {/* LISTINGS */}
         <section className="listings" id="listings">
@@ -880,6 +893,7 @@ const toggleSave = id => {
                       </div>
 
                       <h3>{p.title}</h3>
+                      <BizName id={p.id} />
 
                       <div className="location">
                         <MapPin size={15}/>
@@ -990,6 +1004,8 @@ const toggleSave = id => {
           </div>
         </section>
 
+        <Plans user={authUser} onJoin={() => setAuthMode('register')} />
+
         {/* FOOTER */}
         <footer id="contact">
           <a className="brand footBrand" href="#top">
@@ -1074,6 +1090,7 @@ const toggleSave = id => {
                           <p><strong>Email:</strong> {q.email || 'Not given'}</p>
                           <p><strong>Message:</strong> {q.message || 'No message'}</p>
                           <p><strong>Date:</strong> {new Date(q.created_at).toLocaleDateString('en-IN')}</p>
+                          <LeadStatus id={q.id} />
                         </div>
                       ))}
                     </div>
@@ -1117,6 +1134,8 @@ const toggleSave = id => {
                           )}
 
                           <div className="dashboardPropertyActions">
+                            <EditExtras id={property.id} />
+                            <ListingDetails id={property.id} title={property.title} />
                             <button
                               type="button"
                               className="savedBtn"
@@ -1397,7 +1416,7 @@ const toggleSave = id => {
                     <option value="House">House</option>
                     <option value="Villa">Villa</option>
                     <option value="Plot">Plot</option>
-                    <option value="Commercial">Commercial</option>
+                    <option value="Commercial">Commercial</option><option value="House">House</option><option value="Farm land">Farm land</option><option value="Shop">Shop</option><option value="Mall shop">Mall shop</option><option value="Office">Office</option><option value="Godown">Godown</option><option value="Hotel room">Hotel room</option><option value="PG">PG</option>
                   </select>
                 </label>
               </div>
@@ -1532,6 +1551,7 @@ const toggleSave = id => {
               </div>
 
               <h2>{detail.title}</h2>
+              <BizName id={detail.id} />
 
               <div className="location">
                 <MapPin size={16}/>
@@ -1560,6 +1580,8 @@ const toggleSave = id => {
               </div>
 
               <p>{detail.description}</p>
+
+              <PropertyMore property={detail} />
 
               <div className="detailActions">
                 <button
@@ -1599,7 +1621,10 @@ const toggleSave = id => {
 
               <DetailExtras property={detail} />
 
+              <TrustRow property={detail} />
+
               <div className="enquiryForm">
+                <EnquiryWhatsApp property={detail} />
                 <h3>Send Property Enquiry</h3>
 
                 {(!authUser || authUser.role === 'customer') ? (
@@ -1617,7 +1642,7 @@ const toggleSave = id => {
                         <input
                           className="enquiryInput"
                           type="email"
-                          placeholder="Your email (optional)"
+                          placeholder="Your email" required
                           value={enquiryEmail}
                           onChange={e => setEnquiryEmail(e.target.value)}
                         />
@@ -1740,7 +1765,7 @@ const toggleSave = id => {
                   <select name="property_type" required>
                     <option value="Apartment">Apartment</option>
                     <option value="Villa">Villa</option>
-                    <option value="Commercial">Commercial</option>
+                    <option value="Commercial">Commercial</option><option value="House">House</option><option value="Farm land">Farm land</option><option value="Shop">Shop</option><option value="Mall shop">Mall shop</option><option value="Office">Office</option><option value="Godown">Godown</option><option value="Hotel room">Hotel room</option><option value="PG">PG</option>
                     <option value="Plot">Plot</option>
                   </select>
                 </label>
@@ -1811,6 +1836,8 @@ const toggleSave = id => {
                   placeholder="Describe the property"
                 />
               </label>
+
+              <NewListingFields />
 
               {listingMessage && (
                 <div className="authError">

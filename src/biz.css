@@ -1,0 +1,21 @@
+html body .navright .loginBtn{border:1.5px solid #0f5c45;color:#0f5c45;background:#fff;border-radius:999px;padding-left:20px;padding-right:20px}
+html body .navright .joinBtn{background:#0f5c45;color:#fff;border:1.5px solid #0f5c45;border-radius:999px;padding-left:20px;padding-right:20px}
+html body .navright .logoutBtn{border-radius:999px;display:inline-flex;align-items:center;gap:8px}
+.avatar{width:24px;height:24px;border-radius:50%;background:#0f5c45;color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+html body .authModal.pro{border-top:6px solid #0f5c45}
+html body .authModal.pro input{background:#f6f9f7}
+html body .authModal.pro .submitBtn{width:100%;justify-content:center;border-radius:999px;height:48px}
+.typeChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px auto 0;max-width:1100px;padding:0 16px}
+html .typeChips button{border:1px solid #d6dfda;background:#fff;color:#17251f;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
+html .typeChips button.on{background:#0f5c45;color:#fff;border-color:#0f5c45}
+.bizName{font-size:13px;color:#0f5c45;font-weight:600;margin:4px 0}
+.waSend{display:block;text-align:center;background:#1f8a4c;color:#fff;border-radius:10px;padding:12px;margin:10px 0;font-weight:700;text-decoration:none}
+html .formModal.bizModal{max-height:90vh;overflow:auto}
+.plans{max-width:1100px;margin:40px auto;padding:0 16px;text-align:center}
+.planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.plan{background:#fff;border:1px solid #d6dfda;border-radius:16px;padding:24px}
+.plan.current{border:2px solid #0f5c45}
+.planPrice{font-size:30px;font-weight:800;color:#0f5c45}
+.planPrice small{font-size:13px;font-weight:500;color:#5b6b63}
+html .plan button{background:#0f5c45;color:#fff;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
+.planAgent{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #d6dfda;padding:10px 0;text-align:left}

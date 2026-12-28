@@ -1,197 +1,100 @@
-
 import React, { useState } from 'react';
-import { X, LogIn, UserPlus } from 'lucide-react';
-
+import { X, LogIn, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { API_URL } from './api.js';
+import './auth.css';
+
+const score = p => [p.length >= 8, /[A-Za-z]/.test(p) && /[0-9]/.test(p), p.length >= 12, /[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
 
 export default function AuthModal({ mode, onClose, onSuccess }) {
   const [tab, setTab] = useState(mode || 'login');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('customer');
+  const [form, setForm] = useState({ name: '', phone: '', email: '', password: '', confirm: '', role: 'customer' });
+  const [show, setShow] = useState(false);
+  const [caps, setCaps] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+  const join = tab === 'register';
+  const field = key => ({ value: form[key], onChange: e => setForm({ ...form, [key]: e.target.value }) });
+  const secret = key => ({ ...field(key), type: show ? 'text' : 'password', required: true, onKeyUp: e => setCaps(e.getModifierState('CapsLock')) });
+  const change = next => { setTab(next); setError(''); setNotice(''); setForm(f => ({ ...f, password: '', confirm: '' })); };
+  const strength = score(form.password);
 
   async function submit(e) {
     e.preventDefault();
-    setError('');
+    setError(''); setNotice('');
+    const { name, phone, email, password, confirm, role } = form;
+    if (join) {
+      if (!/^[6-9][0-9]{9}$/.test(phone)) return setError('Enter a 10 digit mobile number');
+      if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return setError('Password needs 8 or more characters with letters and numbers');
+      if (password !== confirm) return setError('The two passwords do not match');
+    }
     setLoading(true);
-
     try {
-      const endpoint = tab === 'register' ? 'register' : 'login';
-
-      const body = tab === 'register'
-        ? { name, email, phone, password, role }
-        : { email, password };
-
-      const res = await fetch(`${API_URL}/auth/${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+      const res = await fetch(API_URL + '/auth/' + tab, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(join ? { name, email, phone, password, role } : { email, password })
       });
-
       const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || 'Authentication failed');
-      }
-
-      if (tab === 'register') {
-        setTab('login');
-        setError('Account created! Please log in.');
-        setPassword('');
-        return;
-      }
-
+      if (!res.ok) throw new Error(data.message || 'Authentication failed');
+      if (join) { change('login'); return setNotice('Account created. Please log in.'); }
       localStorage.setItem('gharjod_token', data.token);
       localStorage.setItem('gharjod_user', JSON.stringify(data.user));
       onSuccess(data.user);
-
     } catch (err) {
-      setError(err.message || 'Something went wrong.');
+      setError(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
   }
 
+  const eye = (
+    <button type="button" className="eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}>
+      {show ? <EyeOff size={17} /> : <Eye size={17} />}
+    </button>
+  );
+
   return (
     <div className="overlay" onClick={onClose}>
-      <div
-        className="formModal authModal"
-        onClick={e => e.stopPropagation()}
-      >
-        <button className="close" onClick={onClose}>
-          <X />
-        </button>
-
-        <div className="authIcon">
-          {tab === 'login' ? <LogIn /> : <UserPlus />}
-        </div>
-
-        <div className="eyebrow">GHARJOD ACCOUNT</div>
-
-        <h2>
-          {tab === 'login' ? 'Welcome back' : 'Create account'}
-        </h2>
-
-        <p className="formIntro">
-          {tab === 'login'
-            ? 'Log in to manage your account.'
-            : 'Join GharJod as a Customer or Property Agent.'}
-        </p>
-
+      <div className="formModal authModal pro" onClick={e => e.stopPropagation()}>
+        <button type="button" className="close" aria-label="Close" onClick={onClose}><X /></button>
+        <div className="authIcon">{join ? <UserPlus /> : <LogIn />}</div>
+        <h2>{join ? 'Create your account' : 'Welcome back'}</h2>
+        <p className="formIntro">{join ? 'Find a home or list your property.' : 'Log in to your GharJod account.'}</p>
         <div className="authTabs">
-          <button
-            type="button"
-            className={tab === 'login' ? 'active' : ''}
-            onClick={() => {
-              setTab('login');
-              setError('');
-            }}
-          >
-            Login
-          </button>
-
-          <button
-            type="button"
-            className={tab === 'register' ? 'active' : ''}
-            onClick={() => {
-              setTab('register');
-              setError('');
-            }}
-          >
-            Register
-          </button>
+          <button type="button" className={join ? '' : 'active'} onClick={() => change('login')}>Login</button>
+          <button type="button" className={join ? 'active' : ''} onClick={() => change('register')}>Register</button>
         </div>
-
         <form className="listingForm" onSubmit={submit}>
-          {tab === 'register' && (
+          {join && (
             <>
-              <label>
-                Full name
-                <input
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  required
-                  maxLength={120}
-                  placeholder="Your name"
-                />
-              </label>
-
-              <label>
-                Phone
-                <input
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                  type="tel"
-                  placeholder="Mobile number"
-                />
-              </label>
-
-              <label>
-                Register as
-                <select
-                  value={role}
-                  onChange={e => setRole(e.target.value)}
-                  required
-                >
-                  <option value="customer">Customer</option>
-                  <option value="agent">Property Agent</option>
-                </select>
-              </label>
+              <div className="roles">
+                {[['customer', 'I want a property'], ['agent', 'I list properties']].map(([value, text]) => (
+                  <button type="button" key={value} className={form.role === value ? 'on' : ''} onClick={() => setForm({ ...form, role: value })}>{text}</button>
+                ))}
+              </div>
+              <label>Full name<input {...field('name')} required maxLength={120} autoComplete="name" /></label>
+              <label>Mobile number<input {...field('phone')} required type="tel" inputMode="numeric" maxLength={10} autoComplete="tel-national" /></label>
             </>
           )}
-
-          <label>
-            Email
-            <input
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              type="email"
-              required
-              placeholder="you@example.com"
-            />
+          <label>Email<input {...field('email')} required type="email" autoComplete="email" /></label>
+          <label>Password
+            <span className="pass"><input {...secret('password')} maxLength={72} autoComplete={join ? 'new-password' : 'current-password'} />{eye}</span>
           </label>
-
-          <label>
-            Password
-            <input
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              type="password"
-              minLength={8}
-              required
-              placeholder="Minimum 8 characters"
-            />
-          </label>
-
-          {tab === 'login' && (
-            <button type="button" className="linkBtn" onClick={() => { onClose(); window.dispatchEvent(new Event('gj-forgot')); }}>
-              Forgot password?
-            </button>
+          {caps && <small className="caps">Caps Lock is on</small>}
+          {join && (
+            <>
+              <div className={'meter s' + strength}><i /><i /><i /><i /></div>
+              <small>{form.password ? ['Too short', 'Weak', 'Fair', 'Good', 'Strong'][strength] : 'Use 8 or more characters with letters and numbers'}</small>
+              <label>Confirm password<input {...secret('confirm')} maxLength={72} autoComplete="new-password" /></label>
+              <p className="formIntro">By creating an account you agree to our <a href="/terms.html" target="_blank">Terms</a> and <a href="/privacy.html" target="_blank">Privacy Policy</a>.</p>
+            </>
           )}
-          {tab === 'register' && (
-            <p className="formIntro">By creating an account you agree to our <a href="/terms.html" target="_blank">Terms</a> and <a href="/privacy.html" target="_blank">Privacy Policy</a>.</p>
+          {!join && (
+            <button type="button" className="linkBtn" onClick={() => { onClose(); window.dispatchEvent(new Event('gj-forgot')); }}>Forgot password?</button>
           )}
-          {error && (
-            <div className="authError">
-              {error}
-            </div>
-          )}
-
-          <button
-            className="sellBtn submitBtn"
-            type="submit"
-            disabled={loading}
-          >
-            {loading
-              ? 'Please wait...'
-              : tab === 'login'
-                ? 'Login'
-                : 'Create account'}
-          </button>
+          {notice && <p role="status" className="notice">{notice}</p>}
+          {error && <div className="authError" role="alert">{error}</div>}
+          <button className="sellBtn submitBtn" type="submit" disabled={loading}>{loading ? 'Please wait...' : join ? 'Create account' : 'Login'}</button>
         </form>
       </div>
     </div>

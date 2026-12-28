@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
 import './extras.css';
+import { Emi } from './Biz.jsx';
 
 const RS = '\u20B9';
 const rupees = n => RS + Math.round(n).toLocaleString('en-IN');
@@ -37,27 +38,6 @@ export function DeepLink({ properties, onOpen }) {
   return null;
 }
 
-function Emi({ price }) {
-  const [down, setDown] = useState(20);
-  const [rate, setRate] = useState(8.5);
-  const [years, setYears] = useState(20);
-  const loan = price * (1 - Math.min(Math.max(down, 0), 100) / 100);
-  const r = rate / 1200;
-  const n = years * 12;
-  const emi = n > 0 ? (r > 0 ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n) : 0;
-  return (
-    <div className="emiBox">
-      <h3>Home loan EMI</h3>
-      <div className="emiInputs">
-        <label>Down payment %<input type="number" min="0" max="100" value={down} onChange={e => setDown(Number(e.target.value))} /></label>
-        <label>Interest % a year<input type="number" min="0" step="0.1" value={rate} onChange={e => setRate(Number(e.target.value))} /></label>
-        <label>Years<input type="number" min="1" max="30" value={years} onChange={e => setYears(Number(e.target.value))} /></label>
-      </div>
-      <p className="emiResult"><b>{rupees(emi)}</b> per month on a loan of {rupees(loan)}</p>
-      <small>Estimate only. Your bank decides the real rate and EMI.</small>
-    </div>
-  );
-}
 
 export function DetailExtras({ property }) {
   const [copied, setCopied] = useState('');
@@ -107,7 +87,7 @@ export function DetailExtras({ property }) {
         </form>
       )}
       {status && <p role="status">{status}</p>}
-      {property.purpose === 'Buy' && <Emi key={property.id} price={property.price} />}
+      {property.purpose === 'Buy' && <Emi key={property.id} id={property.id} price={property.price} />}
     </>
   );
 }
