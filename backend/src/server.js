@@ -11,6 +11,7 @@ import dotenv from 'dotenv';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from './db.js';
+import { savePhoto, sendPhoto } from './photos.js';
 import authRoutes from './routes/auth.js';
 import { site } from './site.js';
 import featuredRoutes from './routes/featured.js';
@@ -85,6 +86,7 @@ app.use('/uploads', (req, res, next) => {
   res.set('Cross-Origin-Resource-Policy', 'cross-origin');
   next();
 }, express.static(uploadDir));
+app.get('/uploads/:name', sendPhoto);
 
 app.post('/api/upload', auth, agent,
   express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '3mb' }),
@@ -98,10 +100,7 @@ app.post('/api/upload', auth, agent,
     }
     if (!ext) return res.status(400).json({ message: 'Only JPG, PNG or WEBP photos are allowed' });
     const name = crypto.randomUUID() + '.' + ext;
-    fs.writeFile(uploadDir + name, b, err => {
-      if (err) return next(err);
-      res.status(201).json({ url: req.protocol + '://' + req.get('host') + '/uploads/' + name });
-    });
+    savePhoto(name, b).then(() => res.status(201).json({ url: req.protocol + '://' + req.get('host') + '/uploads/' + name })).catch(next);
   });
 app.use('/api/upload', (err, req, res, next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ message: 'Photo must be under 3 MB' });
