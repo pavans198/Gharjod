@@ -15,6 +15,8 @@ import './featured.js';
 import './reset.js';
 import './effects.js';
 import AuthModal from './AuthModal.jsx';
+import { LangToggle, WantsLink, Wants, QrBoard } from './More.jsx';
+import './footer.css';
 import { uploadPhotos, saveExtras, NewListingFields, EditExtras, EnquiryWhatsApp, BizName, TypeChips, Plans } from './Biz.jsx';
 import { TrustRow, CompareBar, LeadStatus, AgentsButton } from './Trust.jsx';
 import { PropertyMore, ListingDetails } from './Listing.jsx';
@@ -795,6 +797,8 @@ const toggleSave = id => {
 
         <TypeChips value={type} onPick={setType} />
 
+        <WantsLink />
+
         {/* LISTINGS */}
         <section className="listings" id="listings">
           <div className="sectionHead">
@@ -1006,23 +1010,21 @@ const toggleSave = id => {
 
         <Plans user={authUser} onJoin={() => setAuthMode('register')} />
 
+        <Wants user={authUser} />
+        <LangToggle />
+
         {/* FOOTER */}
-        <footer id="contact">
-          <a className="brand footBrand" href="#top">
-            <span className="brandIcon">
-              <Home size={20}/>
-            </span>
-            Ghar<span>Jod</span>
-          </a>
-
-          <p>Find a place to call home.</p>
-
-          <div className="footNote">
-            <a href="/privacy.html">Privacy Policy</a> | <a href="/terms.html">Terms of Use</a><br/>
-            © 2026 GharJod · Demo listing platform.
-            Listings are illustrative. Independently verify property
-            ownership, pricing, title, approvals and agent credentials.
+        <footer id="contact" className="siteFooter">
+          <div className="footGrid">
+            <div>
+              <a className="brand footBrand" href="#top"><span className="brandIcon"><Home size={20}/></span>Ghar<span>Jod</span></a>
+              <p>Buy and rent homes, plots, shops and more in Pune. Talk to the agent directly.</p>
+            </div>
+            <div><h4>Explore</h4><a href="#listings">Properties</a><a href="#plans">Agent plans</a></div>
+            <div><h4>Contact</h4><a href="mailto:pavansapkal013@gmail.com">pavansapkal013@gmail.com</a><a href="tel:+919699327891">+91 9699327891</a><a href="https://wa.me/919699327891" target="_blank" rel="noopener noreferrer">WhatsApp us</a><span>Pune, Maharashtra</span></div>
+            <div><h4>Legal</h4><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a></div>
           </div>
+          <div className="footBottom"><span>&copy; {new Date().getFullYear()} GharJod. All rights reserved.</span><span>Check ownership and documents before making any payment.</span></div>
         </footer>
       </main>
 
@@ -1134,6 +1136,7 @@ const toggleSave = id => {
                           )}
 
                           <div className="dashboardPropertyActions">
+                            <QrBoard property={property} user={authUser} />
                             <EditExtras id={property.id} />
                             <ListingDetails id={property.id} title={property.title} />
                             <button

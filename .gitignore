@@ -13,3 +13,8 @@ src/background.old.css
 
 backend/backups/
 !.env.production
+
+.env
+backups/
+uploads/
+*.before-*

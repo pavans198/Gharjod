@@ -1,0 +1,29 @@
+html .langBtn{position:fixed;left:16px;bottom:78px;z-index:900;background:#fff;color:#0f5c45;border:1.5px solid #0f5c45;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 18px #0002}
+.wantsLink{text-align:center;margin:16px 0 0}
+html .wantsLink button,html .wants form button{background:#d96c15;color:#fff;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:700;cursor:pointer}
+.wants{max-width:900px;margin:40px auto;padding:0 16px;text-align:center}
+.wants form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;text-align:left;background:#fff;border:1px solid #d6dfda;border-radius:16px;padding:20px}
+.wants label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.wants input,.wants select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d6dfda;border-radius:10px;font:inherit}
+html .wants .consent{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-weight:400}
+html .wants .consent input{width:auto}
+html .wants form button{grid-column:1/-1}
+.leadList{text-align:left;margin-top:24px}
+.leadItem{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid #d6dfda;padding:10px 0}
+.leadItem button{margin-left:10px}
+.boardWrap{position:fixed;inset:0;z-index:2000;background:#e9efec;overflow:auto;padding:16px}
+.boardTools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.boardTools p{width:100%;text-align:center;color:#a33;margin:0}
+.boardTools input,.boardTools button{padding:9px 14px;border:1px solid #bcc9c2;border-radius:8px;font:inherit}
+.board{max-width:520px;margin:0 auto;background:#fff;border:10px solid #0f5c45;padding:24px;text-align:center;color:#111}
+.board h1{margin:0;font-size:46px;color:#c2410c}
+.board h2{margin:10px 0 4px}
+.board h3{margin:8px 0;font-size:34px}
+.board img{width:78%;max-width:340px}
+.board strong{font-size:22px;color:#0f5c45}
+@media print{
+  body:has(.boardWrap)>*:not(.boardWrap){display:none!important}
+  .boardWrap{position:static;background:#fff;padding:0;overflow:visible}
+  .boardTools{display:none}
+}
+@media(max-width:600px){html .langBtn{left:10px;bottom:70px;padding:6px 11px;font-size:13px}}

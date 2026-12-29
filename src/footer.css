@@ -1,0 +1,8 @@
+html body .siteFooter{display:block;width:100%;box-sizing:border-box;margin:48px 0 0;padding:44px 24px 20px;background:#0c241c;color:#b9cbc3;border:0}
+.footGrid{display:grid;grid-template-columns:2fr 1fr 1.4fr 1fr;gap:28px;max-width:1100px;margin:0 auto}
+html body .siteFooter .footBrand,html body .siteFooter .footBrand span,.siteFooter h4{color:#fff}
+.siteFooter h4{margin:0 0 12px;font-size:14px}
+.footGrid a:not(.footBrand),.footGrid div>span{display:block;color:#b9cbc3;text-decoration:none;margin-bottom:9px;font-size:14px;overflow-wrap:anywhere}
+.footGrid a:not(.footBrand):hover{color:#8fe0bd}
+.footBottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;max-width:1100px;margin:28px auto 0;padding-top:16px;border-top:1px solid #ffffff22;font-size:12px}
+@media(max-width:760px){.footGrid{grid-template-columns:1fr 1fr}.footGrid>div:first-child{grid-column:1/-1}}
