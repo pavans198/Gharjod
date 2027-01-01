@@ -16,6 +16,7 @@ import authRoutes from './routes/auth.js';
 import { site } from './site.js';
 import featuredRoutes from './routes/featured.js';
 import passwordRoutes from './routes/password.js';
+import otpRoutes, { checkSignup } from './routes/otp.js';
 import propertyRoutes from './routes/properties.js';
 import wantRoutes from './routes/wants.js';
 import bizRoutes, { planLimit } from './routes/biz.js';
@@ -109,6 +110,8 @@ app.use('/api/upload', (err, req, res, next) => {
 
 app.use('/api/profile', profileRoutes);
 app.use('/api/admin', adminRoutes);
+app.post('/api/auth/register', checkSignup);
+app.use('/api/otp', otpRoutes);
 app.use('/api/auth', passwordRoutes);
 app.use('/api/featured', featuredRoutes);
 app.use('/api/auth', authRoutes);

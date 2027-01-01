@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db.js';
+import { mailReady, sendMail } from '../mailer.js';
 
 const router = Router();
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, message: { message: 'Too many attempts. Try again in 15 minutes.' } });
@@ -15,6 +16,7 @@ const table = () => (ready ||= pool.execute(
 ).catch(error => { ready = null; throw error; }));
 
 async function deliver(to, link) {
+  if (mailReady()) return sendMail(to, 'Reset your GharJod password', 'Open this link within 30 minutes to set a new password:\n\n' + link + '\n\nIf you did not ask for this, ignore this email.');
   const { SMTP_USER, SMTP_PASS, SMTP_HOST, SMTP_PORT, NODE_ENV } = process.env;
   if (!SMTP_USER || !SMTP_PASS) {
     if (NODE_ENV === 'production') console.error('Reset email not sent: SMTP_USER and SMTP_PASS are missing');
@@ -33,7 +35,7 @@ async function deliver(to, link) {
 }
 
 router.post('/forgot', limiter, async (req, res) => {
-  if (process.env.NODE_ENV === 'production' && !(process.env.SMTP_USER && process.env.SMTP_PASS)) {
+  if (process.env.NODE_ENV === 'production' && !(process.env.SMTP_USER && process.env.SMTP_PASS) && !mailReady()) {
     return res.status(503).json({ message: 'Password reset by email is not available yet. Write to gharjodd@gmail.com and we will help you.' });
   }
   try {
