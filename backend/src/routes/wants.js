@@ -7,7 +7,7 @@ const router = Router();
 let ready;
 const setup = () => (ready ||= (async () => {
   await pool.execute('CREATE TABLE IF NOT EXISTS buyer_wants (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(80) NOT NULL, phone VARCHAR(15) NOT NULL, purpose VARCHAR(10) NOT NULL, property_type VARCHAR(40) NOT NULL, area VARCHAR(80) NOT NULL, budget BIGINT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)');
-  await pool.execute('CREATE TABLE IF NOT EXISTS agent_plans (user_id INT PRIMARY KEY, plan VARCHAR(20) NOT NULL, until DATETIME NOT NULL)');
+  await pool.execute('CREATE TABLE IF NOT EXISTS agent_plans (user_id INT PRIMARY KEY, plan VARCHAR(20) NOT NULL, `until` DATETIME NOT NULL)');
 })().catch(error => { ready = null; throw error; }));
 const safe = handler => async (req, res) => {
   try { await setup(); await handler(req, res); }
@@ -34,7 +34,7 @@ router.get('/', auth, safe(async (req, res) => {
   if (req.user.role === 'agent') {
     const launch = process.env.FREE_LAUNCH !== 'off';
     await pool.execute('CREATE TABLE IF NOT EXISTS agent_verified (user_id INT PRIMARY KEY, rera VARCHAR(40))');
-    const [ok] = await pool.execute(launch ? 'SELECT user_id FROM agent_verified WHERE user_id = ?' : "SELECT user_id FROM agent_plans WHERE user_id = ? AND plan <> 'free' AND until > NOW()", [req.user.id]);
+    const [ok] = await pool.execute(launch ? 'SELECT user_id FROM agent_verified WHERE user_id = ?' : "SELECT user_id FROM agent_plans WHERE user_id = ? AND plan <> 'free' AND `until` > NOW()", [req.user.id]);
     allowed = ok.length > 0;
   } else if (!allowed) return res.status(403).json({ message: 'Agents only' });
   const [rows] = await pool.execute('SELECT * FROM buyer_wants WHERE created_at > DATE_SUB(NOW(), INTERVAL 60 DAY) ORDER BY id DESC LIMIT 100');

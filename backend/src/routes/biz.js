@@ -17,7 +17,7 @@ const setup = () => (ready ||= (async () => {
     'ALTER TABLE properties MODIFY property_type VARCHAR(60) NOT NULL',
     'CREATE TABLE IF NOT EXISTS agent_business (user_id INT PRIMARY KEY, business VARCHAR(80) NOT NULL)',
     'CREATE TABLE IF NOT EXISTS property_emi (property_id INT PRIMARY KEY, down_payment BIGINT NOT NULL, rate DECIMAL(5,2) NOT NULL, years INT NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS agent_plans (user_id INT PRIMARY KEY, plan VARCHAR(20) NOT NULL, until DATETIME NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS agent_plans (user_id INT PRIMARY KEY, plan VARCHAR(20) NOT NULL, `until` DATETIME NOT NULL)',
     'CREATE TABLE IF NOT EXISTS plan_payments (order_id VARCHAR(64) PRIMARY KEY, user_id INT NOT NULL, plan VARCHAR(20) NOT NULL, paid_at DATETIME NULL)'
   ]) await pool.execute(sql);
 })().catch(error => { ready = null; throw error; }));
@@ -25,9 +25,9 @@ const safe = handler => async (req, res, next) => {
   try { await setup(); await handler(req, res, next); }
   catch (error) { console.error('Business error:', error.message); res.status(500).json({ message: 'Something went wrong' }); }
 };
-const planOf = async id => launch() ? 'free' : (await pool.execute('SELECT plan FROM agent_plans WHERE user_id = ? AND until > NOW()', [id]))[0][0]?.plan || 'free';
+const planOf = async id => launch() ? 'free' : (await pool.execute('SELECT plan FROM agent_plans WHERE user_id = ? AND `until` > NOW()', [id]))[0][0]?.plan || 'free';
 const used = async id => (await pool.execute("SELECT COUNT(*) AS n FROM properties WHERE user_id = ? AND status <> 'rejected'", [id]))[0][0].n;
-const activate = (id, plan) => pool.execute('REPLACE INTO agent_plans (user_id, plan, until) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))', [id, plan]);
+const activate = (id, plan) => pool.execute('REPLACE INTO agent_plans (user_id, plan, `until`) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))', [id, plan]);
 const owns = async (propertyId, userId) => (await pool.execute('SELECT id FROM properties WHERE id = ? AND user_id = ?', [Number(propertyId) || 0, userId]))[0].length > 0;
 
 const checkLimit = safe(async (req, res, next) => {
@@ -98,7 +98,7 @@ router.post('/verify', auth, agent, safe(async (req, res) => {
 }));
 
 router.get('/agents', auth, admin, safe(async (req, res) => {
-  const [rows] = await pool.execute("SELECT u.id, u.name, u.email, IF(a.until > NOW(), a.plan, 'free') AS plan FROM users u LEFT JOIN agent_plans a ON a.user_id = u.id WHERE u.role = 'agent' ORDER BY u.name");
+  const [rows] = await pool.execute("SELECT u.id, u.name, u.email, IF(a.`until` > NOW(), a.plan, 'free') AS plan FROM users u LEFT JOIN agent_plans a ON a.user_id = u.id WHERE u.role = 'agent' ORDER BY u.name");
   res.json(rows);
 }));
 
