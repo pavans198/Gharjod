@@ -13,3 +13,5 @@ html .shareRow .reportLink{border-color:transparent;color:#a33;margin-left:auto}
 html .reportsPanel{max-height:85vh;overflow:auto}
 .reportItem{border-top:1px solid #d6dfda;padding:12px 0}
 .reportItem div{display:flex;gap:8px;margin-top:8px}
+
+.localities select{border:1px solid #d6dfda;background:#fff;color:#17251f;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}

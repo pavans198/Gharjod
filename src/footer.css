@@ -6,3 +6,6 @@ html body .siteFooter .footBrand,html body .siteFooter .footBrand span,.siteFoot
 .footGrid a:not(.footBrand):hover{color:#8fe0bd}
 .footBottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;max-width:1100px;margin:28px auto 0;padding-top:16px;border-top:1px solid #ffffff22;font-size:12px}
 @media(max-width:760px){.footGrid{grid-template-columns:1fr 1fr}.footGrid>div:first-child{grid-column:1/-1}}
+
+/* room for the language button */
+@media(max-width:760px){html body .siteFooter{padding-bottom:130px}}

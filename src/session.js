@@ -11,3 +11,12 @@ window.fetch = async (url, options) => {
   }
   return res;
 };
+
+// clear an expired login when the page opens
+try {
+  const token = localStorage.getItem('gharjod_token');
+  const expired = !token || JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 < Date.now();
+  if (expired) { localStorage.removeItem('gharjod_token'); localStorage.removeItem('gharjod_user'); }
+} catch {
+  try { localStorage.removeItem('gharjod_token'); localStorage.removeItem('gharjod_user'); } catch { /* storage blocked */ }
+}

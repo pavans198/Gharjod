@@ -19,6 +19,16 @@ export default function AuthModal({ mode, onClose, onSuccess }) {
   const change = next => { setTab(next); setError(''); setNotice(''); setForm(f => ({ ...f, password: '', confirm: '' })); };
   const strength = score(form.password);
 
+  const post = async (path, body) => {
+    let res;
+    try { res = await fetch(API_URL + '/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+    catch { throw new Error('Could not reach the server. Check your internet and try again.'); }
+    const data = await res.json().catch(() => null);
+    if (!data) throw new Error('The server is starting. Please try again in a minute.');
+    if (!res.ok) throw new Error(data.message || 'Authentication failed');
+    return data;
+  };
+
   async function submit(e) {
     e.preventDefault();
     setError(''); setNotice('');
@@ -30,13 +40,14 @@ export default function AuthModal({ mode, onClose, onSuccess }) {
     }
     setLoading(true);
     try {
-      const res = await fetch(API_URL + '/auth/' + tab, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(join ? { name, email, phone, password, role } : { email, password })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Authentication failed');
-      if (join) { change('login'); return setNotice('Account created. Please log in.'); }
+      if (join) await post('register', { name, email, phone, password, role });
+      let data;
+      try { data = await post('login', { email, password }); }
+      catch (err) {
+        if (!join) throw err;
+        change('login');
+        return setNotice('Account created. Please log in.');
+      }
       localStorage.setItem('gharjod_token', data.token);
       localStorage.setItem('gharjod_user', JSON.stringify(data.user));
       onSuccess(data.user);

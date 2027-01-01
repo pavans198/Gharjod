@@ -43,7 +43,7 @@ app.use('/api/upload', rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, message:
 const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+  limit: 15, // login
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: {

@@ -200,6 +200,7 @@ export function Plans({ user, onJoin }) {
   return (
     <section className="plans" id="plans">
       <h2>Plans for property agents</h2>
+      {info.launch && <p><b>Free during our launch. No payment needed.</b></p>}
       {mine && <p>Your plan: <b>{info.plans[mine.plan].name}</b>. Listings used: {mine.used} of {info.plans[mine.plan].limit}.</p>}
       <div className="planGrid">
         {Object.entries(info.plans).map(([key, p]) => (
@@ -213,7 +214,7 @@ export function Plans({ user, onJoin }) {
         ))}
       </div>
       {status && <p role="status">{status}</p>}
-      {agents.map(a => (
+      {!info.launch && agents.map(a => (
         <div className="planAgent" key={a.id}>
           <span>{a.name} ({a.email})</span>
           <select value={a.plan} onChange={e => change(a.id, e.target.value)}>

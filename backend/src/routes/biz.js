@@ -6,6 +6,9 @@ import { auth, admin, agent } from '../middleware/auth.js';
 const router = Router();
 // change prices and listing limits here
 const PLANS = { free: { name: 'Free', price: 0, limit: 2 }, silver: { name: 'Silver', price: 499, limit: 10 }, gold: { name: 'Gold', price: 1499, limit: 50 } };
+// launch period: everything is free. Set FREE_LAUNCH=off to bring back paid plans
+const launch = () => process.env.FREE_LAUNCH !== 'off';
+const plans = () => (launch() ? { free: { name: 'Free', price: 0, limit: 100 } } : PLANS);
 const online = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
 let ready;
@@ -22,19 +25,19 @@ const safe = handler => async (req, res, next) => {
   try { await setup(); await handler(req, res, next); }
   catch (error) { console.error('Business error:', error.message); res.status(500).json({ message: 'Something went wrong' }); }
 };
-const planOf = async id => (await pool.execute('SELECT plan FROM agent_plans WHERE user_id = ? AND until > NOW()', [id]))[0][0]?.plan || 'free';
+const planOf = async id => launch() ? 'free' : (await pool.execute('SELECT plan FROM agent_plans WHERE user_id = ? AND until > NOW()', [id]))[0][0]?.plan || 'free';
 const used = async id => (await pool.execute("SELECT COUNT(*) AS n FROM properties WHERE user_id = ? AND status <> 'rejected'", [id]))[0][0].n;
 const activate = (id, plan) => pool.execute('REPLACE INTO agent_plans (user_id, plan, until) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))', [id, plan]);
 const owns = async (propertyId, userId) => (await pool.execute('SELECT id FROM properties WHERE id = ? AND user_id = ?', [Number(propertyId) || 0, userId]))[0].length > 0;
 
 const checkLimit = safe(async (req, res, next) => {
-  const plan = PLANS[await planOf(req.user.id)] || PLANS.free;
+  const plan = plans()[await planOf(req.user.id)] || plans().free;
   if (await used(req.user.id) >= plan.limit) return res.status(403).json({ message: 'Your ' + plan.name + ' plan allows ' + plan.limit + ' listings. Choose a bigger plan.' });
   next();
 });
 export const planLimit = (req, res, next) => (req.method === 'POST' && req.path === '/' ? auth(req, res, () => agent(req, res, () => checkLimit(req, res, next))) : next());
 
-router.get('/plans', (req, res) => res.json({ plans: PLANS, online: online() }));
+router.get('/plans', (req, res) => res.json({ plans: plans(), online: online(), launch: launch() }));
 
 router.get('/names', safe(async (req, res) => {
   const [rows] = await pool.execute("SELECT p.id, b.business FROM properties p JOIN agent_business b ON b.user_id = p.user_id WHERE p.status = 'approved'");
@@ -67,7 +70,7 @@ router.put('/emi/:id', auth, agent, safe(async (req, res) => {
 
 router.post('/order', auth, agent, safe(async (req, res) => {
   const plan = req.body?.plan;
-  if (!['silver', 'gold'].includes(plan)) return res.status(400).json({ message: 'Choose a plan' });
+  if (launch() || !['silver', 'gold'].includes(plan)) return res.status(400).json({ message: 'Choose a plan' });
   if (!online()) return res.status(400).json({ message: 'Online payment is not set up yet. Contact GharJod to activate your plan.' });
   const key = process.env.RAZORPAY_KEY_ID;
   const reply = await fetch('https://api.razorpay.com/v1/orders', {

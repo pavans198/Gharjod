@@ -15,6 +15,7 @@ import './featured.js';
 import './reset.js';
 import './effects.js';
 import AuthModal from './AuthModal.jsx';
+import NearMe from './NearMe.jsx';
 import { LangToggle, WantsLink, Wants, QrBoard } from './More.jsx';
 import './footer.css';
 import { uploadPhotos, saveExtras, NewListingFields, EditExtras, EnquiryWhatsApp, BizName, TypeChips, Plans } from './Biz.jsx';
@@ -64,6 +65,7 @@ function App() {
   const [minBeds, setMinBeds] = useState('');
   const [minPrice, setMinPrice] = useState('');
   const [sort, setSort] = useState('new');
+  const [near, setNear] = useState(null);
 const [saved, setSaved] = useState([]);
 const [showSaved, setShowSaved] = useState(false);
 const [modal, setModal] = useState(null);
@@ -142,13 +144,14 @@ const filtered = useMemo(() => {
     ) &&
     (!max || p.price <= Number(max)) &&
     (!minPrice || p.price >= Number(minPrice)) &&
-    (!minBeds || p.beds >= Number(minBeds))
+    (!minBeds || p.beds >= Number(minBeds)) &&
+    (!near || near.some(a => p.location.toLowerCase().includes(a)))
   );
   if (sort === 'low') list.sort((a, b) => a.price - b.price);
   if (sort === 'high') list.sort((a, b) => b.price - a.price);
   list.sort((a, b) => (b.tag === 'Featured') - (a.tag === 'Featured'));
   return list;
-}, [properties, purpose, type, query, max, saved, showSaved, minPrice, minBeds, sort]);
+}, [properties, purpose, type, query, max, saved, showSaved, minPrice, minBeds, sort, near]);
 
   const loadCustomerEnquiries = async () => {
     if (!authUser || authUser.role !== 'customer') return;
@@ -791,6 +794,7 @@ const toggleSave = id => {
         </section>
 
         <Localities value={query} onPick={setQuery} />
+        <NearMe query={query} near={near} onArea={setQuery} onNear={setNear} />
         <DeepLink properties={properties} onOpen={setDetail} />
 
         <CompareBar properties={properties} />
@@ -836,7 +840,7 @@ const toggleSave = id => {
                 <option value="high">Price: high to low</option>
               </select>
             </label>
-            <button type="button" onClick={() => { setQuery(''); setType('All types'); setMax(''); setMinBeds(''); setMinPrice(''); setSort('new'); }}>Reset</button>
+            <button type="button" onClick={() => { setQuery(''); setType('All types'); setMax(''); setMinBeds(''); setMinPrice(''); setSort('new'); setNear(null); }}>Reset</button>
           </div>
 
           {loading && (
@@ -1020,9 +1024,9 @@ const toggleSave = id => {
               <a className="brand footBrand" href="#top"><span className="brandIcon"><Home size={20}/></span>Ghar<span>Jod</span></a>
               <p>Buy and rent homes, plots, shops and more in Pune. Talk to the agent directly.</p>
             </div>
-            <div><h4>Explore</h4><a href="#listings">Properties</a><a href="#plans">Agent plans</a></div>
-            <div><h4>Contact</h4><a href="mailto:pavansapkal013@gmail.com">pavansapkal013@gmail.com</a><a href="tel:+919699327891">+91 9699327891</a><a href="https://wa.me/919699327891" target="_blank" rel="noopener noreferrer">WhatsApp us</a><span>Pune, Maharashtra</span></div>
-            <div><h4>Legal</h4><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a></div>
+            <div><h4>Explore</h4><a href="#listings">Properties</a><a href="#wants">I need a property</a><a href="#plans">Agent plans</a></div>
+            <div><h4>Contact</h4><a href="mailto:gharjodd@gmail.com">gharjodd@gmail.com</a><a href="tel:+919699327891">+91 96993 27891</a><a href="https://wa.me/919699327891" target="_blank" rel="noopener noreferrer">WhatsApp us</a><span>Pune, Maharashtra</span></div>
+            <div><h4>Legal</h4><a href="/about.html">About and Contact</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/refund.html">Refunds</a></div>
           </div>
           <div className="footBottom"><span>&copy; {new Date().getFullYear()} GharJod. All rights reserved.</span><span>Check ownership and documents before making any payment.</span></div>
         </footer>

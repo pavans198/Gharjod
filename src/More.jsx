@@ -74,7 +74,7 @@ export function Wants({ user }) {
       {leads && (
         <div className="leadList">
           <h3>Buyer requirements ({leads.count})</h3>
-          {leads.locked && <p>Take a Silver or Gold plan to see names and numbers.</p>}
+          {leads.locked && <p>{leads.need === 'plan' ? 'Take a Silver or Gold plan to see names and numbers.' : 'Names and numbers are shown to agents verified by GharJod. Contact us to get verified.'}</p>}
           {leads.rows.map(r => (
             <div className="leadItem" key={r.id}>
               <span><b>{r.name}</b> | {r.purpose} | {r.property_type} | {r.area} | {'\u20B9' + Number(r.budget).toLocaleString('en-IN')}</span>

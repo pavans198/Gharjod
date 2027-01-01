@@ -33,6 +33,9 @@ async function deliver(to, link) {
 }
 
 router.post('/forgot', limiter, async (req, res) => {
+  if (process.env.NODE_ENV === 'production' && !(process.env.SMTP_USER && process.env.SMTP_PASS)) {
+    return res.status(503).json({ message: 'Password reset by email is not available yet. Write to gharjodd@gmail.com and we will help you.' });
+  }
   try {
     const email = String(req.body?.email || '').trim().toLowerCase();
     await table();

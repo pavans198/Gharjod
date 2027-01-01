@@ -32,11 +32,13 @@ router.post('/', limit, safe(async (req, res) => {
 router.get('/', auth, safe(async (req, res) => {
   let allowed = req.user.role === 'admin';
   if (req.user.role === 'agent') {
-    const [plan] = await pool.execute("SELECT user_id FROM agent_plans WHERE user_id = ? AND plan <> 'free' AND until > NOW()", [req.user.id]);
-    allowed = plan.length > 0;
+    const launch = process.env.FREE_LAUNCH !== 'off';
+    await pool.execute('CREATE TABLE IF NOT EXISTS agent_verified (user_id INT PRIMARY KEY, rera VARCHAR(40))');
+    const [ok] = await pool.execute(launch ? 'SELECT user_id FROM agent_verified WHERE user_id = ?' : "SELECT user_id FROM agent_plans WHERE user_id = ? AND plan <> 'free' AND until > NOW()", [req.user.id]);
+    allowed = ok.length > 0;
   } else if (!allowed) return res.status(403).json({ message: 'Agents only' });
   const [rows] = await pool.execute('SELECT * FROM buyer_wants WHERE created_at > DATE_SUB(NOW(), INTERVAL 60 DAY) ORDER BY id DESC LIMIT 100');
-  res.json({ count: rows.length, rows: allowed ? rows : [] , locked: !allowed });
+  res.json({ count: rows.length, rows: allowed ? rows : [] , locked: !allowed, need: process.env.FREE_LAUNCH !== 'off' ? 'verify' : 'plan' });
 }));
 
 router.delete('/:id', auth, admin, safe(async (req, res) => {
