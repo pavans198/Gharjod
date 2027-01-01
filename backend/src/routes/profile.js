@@ -24,7 +24,7 @@ router.put('/', auth, async (req, res) => {
     const name = String(req.body?.name || '').trim();
     const phone = String(req.body?.phone || '').trim();
     if (!name || name.length > 120) return res.status(400).json({ message: 'Name is required' });
-    if (phone && !/^[+0-9 -]{7,20}$/.test(phone)) return res.status(400).json({ message: 'Enter a valid phone number' });
+    if (phone && !/^[6-9][0-9]{9}$/.test(phone)) return res.status(400).json({ message: 'Enter a 10 digit mobile number' });
     await pool.execute('UPDATE users SET name = ?, phone = ? WHERE id = ?', [name, phone || null, req.user.id]);
     res.json({ message: 'Profile saved' });
   } catch (error) { fail(res, error); }

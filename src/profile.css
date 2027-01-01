@@ -1,0 +1,16 @@
+html body .formModal.profileBox{width:min(460px,94vw);max-height:90vh;overflow:auto}
+.profileHead{display:flex;gap:14px;align-items:center;margin-bottom:16px;padding-right:36px}
+.profileHead h2{margin:0}
+.profileHead p{margin:2px 0;color:#5b6b63;font-size:13px;overflow-wrap:anywhere}
+.profileAvatar{flex:none;width:56px;height:56px;border-radius:50%;background:#0f5c45;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
+.profileRole{display:inline-block;background:#eef3f0;color:#0f5c45;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;text-transform:capitalize}
+.profileCard{border:1px solid #d6dfda;border-radius:14px;padding:16px;margin-top:14px}
+.profileCard h3{margin:0;font-size:16px}
+.profileMeter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.profileMeter i{height:5px;border-radius:4px;background:#e3eae6}
+.profileMeter.s1 i:nth-child(-n+1){background:#c0392b}
+.profileMeter.s2 i:nth-child(-n+2){background:#d98b1f}
+.profileMeter.s3 i:nth-child(-n+3),.profileMeter.s4 i{background:#0f7a55}
+html .profileShow{display:inline-flex;gap:6px;align-items:center;justify-self:start;align-self:flex-start;background:none;border:0;padding:0;color:#0f5c45;font:inherit;font-size:13px;cursor:pointer}
+.profileNote{margin:0;color:#a33;font-size:14px}
+.profileNote.ok{color:#0f7a55;font-weight:600}
