@@ -20,6 +20,7 @@ import NearMe from './NearMe.jsx';
 import { LangToggle, WantsLink, Wants, QrBoard } from './More.jsx';
 import './footer.css';
 import { uploadPhotos, saveExtras, NewListingFields, EditExtras, EnquiryWhatsApp, BizName, TypeChips, Plans } from './Biz.jsx';
+import { getPhone, ContactButtons } from './Phone.jsx';
 import { TrustRow, CompareBar, LeadStatus, AgentsButton } from './Trust.jsx';
 import { PropertyMore, ListingDetails } from './Listing.jsx';
 import { Localities, DeepLink, DetailExtras, ReportsButton } from './Extras.jsx';
@@ -940,15 +941,7 @@ const toggleSave = id => {
                       </div>
 
                       {p.lister_role === 'customer' && <small>Posted by owner</small>}
-                      {p.agent_phone && (
-                        <div className="quickContact">
-                          <a href={'tel:' + p.agent_phone}><Phone size={15}/> Call</a>
-                          <a className="wa" target="_blank" rel="noopener noreferrer"
-                            href={'https://wa.me/' + waNumber(p.agent_phone) + '?text=' + encodeURIComponent('Hello, I am interested in ' + p.title + ' at ' + p.location + '.')}>
-                            <MessageCircle size={15}/> WhatsApp
-                          </a>
-                        </div>
-                      )}
+                      <ContactButtons property={p} />
 
                       <div className="cardBottom">
                         <button
@@ -1604,11 +1597,12 @@ const toggleSave = id => {
               <div className="detailActions">
                 <button
                   className="contactBtn"
-                  onClick={() => {
-                    if (detail.agent_phone) {
-                      window.location.href = `tel:${detail.agent_phone}`;
+                  onClick={async () => {
+                    const phone = await getPhone(detail.id).catch(e => alert(e.message));
+                    if (phone) {
+                      window.location.href = `tel:${phone}`;
                     } else {
-                      alert('Agent phone number is not available.');
+                      
                     }
                   }}
                 >
@@ -1617,18 +1611,16 @@ const toggleSave = id => {
 
                 <button
                   className="sellBtn"
-                  onClick={() => {
-                    if (detail.agent_phone) {
+                  onClick={async () => {
+                    const phone = await getPhone(detail.id).catch(e => alert(e.message));
+                    if (phone) {
                       const message = encodeURIComponent(
                         `Hello, I am interested in ${detail.title} at ${detail.location}.`
                       );
 
-                      window.open(
-                        `https://wa.me/${waNumber(detail.agent_phone)}?text=${message}`,
-                        '_blank'
-                      );
+                      window.location.href = `https://wa.me/${waNumber(phone)}?text=${message}`;
                     } else {
-                      alert('Agent phone number is not available.');
+                      
                     }
                   }}
                 >

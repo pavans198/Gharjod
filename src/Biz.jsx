@@ -1,3 +1,4 @@
+import { getPhone } from './Phone.jsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
@@ -127,8 +128,11 @@ export function EnquiryWhatsApp({ property }) {
     window.addEventListener('gj-enquiry', listen);
     return () => window.removeEventListener('gj-enquiry', listen);
   }, []);
-  if (!sent || sent.property.id !== property.id || !property.agent_phone) return null;
-  let phone = String(property.agent_phone).replace(/\D/g, '').replace(/^0+/, '');
+  const [number, setNumber] = useState('');
+  const mine = sent?.property.id === property.id;
+  useEffect(() => { setNumber(''); if (mine) getPhone(property.id).then(setNumber).catch(() => {}); }, [mine, property.id]);
+  if (!mine || !number) return null;
+  let phone = String(number).replace(/\D/g, '').replace(/^0+/, '');
   if (phone.length === 10) phone = '91' + phone;
   const text = ['New enquiry from GharJod', 'Property: ' + property.title + ', ' + property.location,
     'Name: ' + sent.name, 'Phone: ' + sent.phone, 'Email: ' + (sent.email || '-'), 'Message: ' + (sent.message || '-')].join('\n');

@@ -1,6 +1,6 @@
-﻿import {Router} from 'express';import {pool} from '../db.js';import {auth,admin,lister} from '../middleware/auth.js';
+﻿import {Router} from 'express';import {rateLimit} from 'express-rate-limit';import {pool} from '../db.js';import {auth,admin,lister} from '../middleware/auth.js';
 const router=Router();
-router.get('/',async(req,res)=>{try{const {purpose,type,location,maxPrice}=req.query;let sql='SELECT p.*,u.name AS agent_name,u.phone AS agent_phone,u.role AS lister_role FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.status=?';const args=['approved'];if(purpose&&purpose!=='All') {sql+=' AND p.purpose=?';args.push(purpose);}if(type&&type!=='All types'){sql+=' AND p.property_type=?';args.push(type);}if(location){sql+=' AND p.location LIKE ?';args.push('%'+location+'%');}if(maxPrice){sql+=' AND p.price<=?';args.push(Number(maxPrice));}sql+=' ORDER BY p.created_at DESC';const [rows]=await pool.execute(sql,args);res.json(rows);}catch{res.status(500).json({message:'Could not fetch listings'});}});
+router.get('/',async(req,res)=>{try{const {purpose,type,location,maxPrice}=req.query;let sql='SELECT p.*,u.name AS agent_name,u.role AS lister_role FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.status=?';const args=['approved'];if(purpose&&purpose!=='All') {sql+=' AND p.purpose=?';args.push(purpose);}if(type&&type!=='All types'){sql+=' AND p.property_type=?';args.push(type);}if(location){sql+=' AND p.location LIKE ?';args.push('%'+location+'%');}if(maxPrice){sql+=' AND p.price<=?';args.push(Number(maxPrice));}sql+=' ORDER BY p.created_at DESC';const [rows]=await pool.execute(sql,args);res.json(rows);}catch{res.status(500).json({message:'Could not fetch listings'});}});
 router.get('/mine', auth, lister, async (req, res) => {
   try {
     const [rows] = await pool.execute(
@@ -17,7 +17,16 @@ router.get('/mine', auth, lister, async (req, res) => {
     res.status(500).json({ message: 'Could not fetch your listings' });
   }
 });
-router.get('/:id',async(req,res)=>{try{const [r]=await pool.execute('SELECT p.*,u.name AS agent_name,u.phone AS agent_phone,u.role AS lister_role FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.id=? AND p.status="approved"',[req.params.id]);if(!r.length)return res.status(404).json({message:'Listing not found'});res.json(r[0]);}catch{res.status(500).json({message:'Could not fetch listing'});}});
+// one number at a time, 30 an hour from one address
+const phoneLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 30, message: { message: 'Too many number requests. Try again after an hour.' } });
+router.get('/:id/phone', phoneLimit, async (req, res) => {
+  try {
+    const [rows] = await pool.execute('SELECT u.phone FROM properties p JOIN users u ON u.id = p.user_id WHERE p.id = ? AND p.status = ?', [Number(req.params.id) || 0, 'approved']);
+    if (!rows.length || !rows[0].phone) return res.status(404).json({ message: 'Phone number is not available.' });
+    res.json({ phone: rows[0].phone });
+  } catch (error) { console.error('Phone error:', error.message); res.status(500).json({ message: 'Could not load the number' }); }
+});
+router.get('/:id',async(req,res)=>{try{const [r]=await pool.execute('SELECT p.*,u.name AS agent_name,u.role AS lister_role FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.id=? AND p.status="approved"',[req.params.id]);if(!r.length)return res.status(404).json({message:'Listing not found'});res.json(r[0]);}catch{res.status(500).json({message:'Could not fetch listing'});}});
 router.post('/',auth,lister,async(req,res)=>{try{const b=req.body||{};if(!b.title||!b.location||!b.price||!b.purpose||!b.property_type)return res.status(400).json({message:'Title, location, price, purpose and property type required'});const [r]=await pool.execute('INSERT INTO properties(user_id,title,description,purpose,property_type,price,area_sqft,bedrooms,bathrooms,location,image_url) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[req.user.id,b.title,b.description||'',b.purpose,b.property_type,Number(b.price),b.area_sqft||null,b.bedrooms||0,b.bathrooms||0,b.location,b.image_url||null]);res.status(201).json({message:'Listing submitted for admin approval',id:r.insertId});}catch{res.status(500).json({message:'Could not submit listing'});}});
 router.put('/:id', auth, lister, async (req, res) => {
   try {
