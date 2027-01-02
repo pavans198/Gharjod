@@ -1,5 +1,8 @@
-﻿import {Router} from 'express';import {rateLimit} from 'express-rate-limit';import {pool} from '../db.js';import {auth,admin,lister} from '../middleware/auth.js';
+import { tellAdmins } from '../notify.js';
+import {Router} from 'express';import {rateLimit} from 'express-rate-limit';import {pool} from '../db.js';import {auth,admin,lister} from '../middleware/auth.js';
 const router=Router();
+router.post('/', tellAdmins);
+router.put('/:id', tellAdmins);
 router.get('/',async(req,res)=>{try{const {purpose,type,location,maxPrice}=req.query;let sql='SELECT p.*,u.name AS agent_name,u.role AS lister_role FROM properties p LEFT JOIN users u ON p.user_id=u.id WHERE p.status=?';const args=['approved'];if(purpose&&purpose!=='All') {sql+=' AND p.purpose=?';args.push(purpose);}if(type&&type!=='All types'){sql+=' AND p.property_type=?';args.push(type);}if(location){sql+=' AND p.location LIKE ?';args.push('%'+location+'%');}if(maxPrice){sql+=' AND p.price<=?';args.push(Number(maxPrice));}sql+=' ORDER BY p.created_at DESC';const [rows]=await pool.execute(sql,args);res.json(rows);}catch{res.status(500).json({message:'Could not fetch listings'});}});
 router.get('/mine', auth, lister, async (req, res) => {
   try {

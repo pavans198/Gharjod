@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
 import './console.css';
 
-const TABS = ['Overview', 'Properties', 'Users', 'Agents', 'Activity'];
+const TABS = ['Overview', 'Properties', 'Enquiries', 'Users', 'Agents', 'Activity'];
 const day = d => new Date(d).toLocaleDateString('en-IN');
 
 const csv = (name, list) => {
@@ -56,7 +56,7 @@ export default function AdminConsole() {
   const match = r => Object.values(r).join(' ').toLowerCase().includes(search.toLowerCase());
   const agents = users.filter(u => u.role === 'agent');
   const pending = properties.filter(p => p.status === 'pending').length;
-  const list = (tab === 'Properties' ? properties : tab === 'Agents' ? agents : tab === 'Users' ? users : data.activity).filter(match);
+  const list = (tab === 'Properties' ? properties : tab === 'Enquiries' ? data.leads : tab === 'Agents' ? agents : tab === 'Users' ? users : data.activity).filter(match);
   const count = (items, key, names) => names.map(n => [n, items.filter(i => i[key] === n).length]);
 
   return createPortal(
@@ -95,8 +95,17 @@ export default function AdminConsole() {
                 <div><b>{p.title}</b><small>#{p.id} | {p.location} | {p.purpose} | {'\u20B9' + Number(p.price).toLocaleString('en-IN')} | {p.owner || 'no owner'}</small></div>
                 <span className={'acTag ' + p.status}>{p.status}</span>
                 {p.status !== 'approved' && <button type="button" onClick={() => act('/properties/' + p.id, 'PUT', { status: 'approved' })}>Approve</button>}
-                {p.status !== 'rejected' && <button type="button" onClick={() => act('/properties/' + p.id, 'PUT', { status: 'rejected' }, 'Reject this listing?')}>Reject</button>}
+                {p.status !== 'rejected' && <button type="button" onClick={() => { const reason = window.prompt('Why is it rejected? The owner gets this by email.'); if (reason !== null) act('/properties/' + p.id, 'PUT', { status: 'rejected', reason }); }}>Reject</button>}
                 {strong && <button type="button" className="danger" onClick={() => act('/properties/' + p.id, 'DELETE', null, 'Delete for ever? Its enquiries are deleted too.')}>Delete</button>}
+              </div>
+            ))}
+            {tab === 'Enquiries' && list.map(e => (
+              <div className="acRow" key={e.id}>
+                <div><b>{e.name} | {e.phone}</b><small>{e.title} | listed by {e.owner || 'unknown'} | {day(e.created_at)}</small><small>{e.message}</small></div>
+                <select value={e.status} onChange={x => act('/enquiries/' + e.id, 'PUT', { status: x.target.value })}>
+                  {['New', 'Called', 'Visit fixed', 'Closed'].map(s => <option key={s}>{s}</option>)}
+                </select>
+                <label>Follow up <input type="date" key={e.follow_up || 'none'} defaultValue={e.follow_up || ''} onChange={x => { const d = x.target.value; if (!d || d >= '2000') act('/enquiries/' + e.id, 'PUT', { followUp: d }); }} /></label>
               </div>
             ))}
             {(tab === 'Users' || tab === 'Agents') && list.map(u => (
