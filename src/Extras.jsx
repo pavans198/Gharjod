@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
 import './extras.css';
 import { Emi } from './Biz.jsx';
+import { homeLoan } from './land.jsx';
 
 const RS = '\u20B9';
 const rupees = n => RS + Math.round(n).toLocaleString('en-IN');
@@ -87,7 +88,7 @@ export function DetailExtras({ property }) {
         </form>
       )}
       {status && <p role="status">{status}</p>}
-      {property.purpose === 'Buy' && <Emi key={property.id} id={property.id} price={property.price} />}
+      {property.purpose === 'Buy' && homeLoan(property.type) && <Emi key={property.id} id={property.id} price={property.price} />}
     </>
   );
 }

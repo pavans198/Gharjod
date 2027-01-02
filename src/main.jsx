@@ -26,6 +26,7 @@ import { PropertyMore, ListingDetails } from './Listing.jsx';
 import { Localities, DeepLink, DetailExtras, ReportsButton } from './Extras.jsx';
 
 import { API_URL } from './api.js';
+import { AreaField, areaText, toSqft } from './land.jsx';
 import './ui.css';
 import './account.js';
 import './upgrade.js';
@@ -380,7 +381,7 @@ const filtered = useMemo(() => {
   purpose: form.elements.namedItem('purpose').value,
   property_type: form.elements.namedItem('property_type').value,
   price: Number(form.elements.namedItem('price').value),
-  area_sqft: form.elements.namedItem('area_sqft').value || null,
+  area_sqft: toSqft(form.elements.namedItem('property_type').value, form.elements.namedItem('area_sqft').value),
   bedrooms: Number(form.elements.namedItem('bedrooms').value || 0),
   bathrooms: Number(form.elements.namedItem('bathrooms').value || 0),
   location: form.elements.namedItem('location').value,
@@ -505,7 +506,7 @@ const toggleSave = id => {
         purpose: data.get('purpose'),
         property_type: data.get('property_type'),
         price: Number(data.get('price')),
-        area_sqft: data.get('area_sqft') || null,
+        area_sqft: toSqft(data.get('property_type'), data.get('area_sqft')),
         bedrooms: Number(data.get('bedrooms') || 0),
         bathrooms: Number(data.get('bathrooms') || 0),
         location: data.get('location'),
@@ -936,7 +937,7 @@ const toggleSave = id => {
 
                         <span>
                           <Ruler size={16}/>
-                          {p.area.toLocaleString()} sqft
+                          {areaText(p.type, p.area)}
                         </span>
                       </div>
 
@@ -1139,13 +1140,13 @@ const toggleSave = id => {
 
                           {property.area_sqft && (
                             <p className="dashboardArea">
-                              {property.area_sqft} sq.ft.
+                              {areaText(property.property_type, property.area_sqft)}
                             </p>
                           )}
 
                           <div className="dashboardPropertyActions">
                             <QrBoard property={property} user={authUser} />
-                            <EditExtras id={property.id} />
+                            <EditExtras id={property.id} type={property.property_type} />
                             <ListingDetails id={property.id} title={property.title} />
                             <button
                               type="button"
@@ -1341,7 +1342,7 @@ const toggleSave = id => {
 
                     {property.area_sqft && (
                       <p className="dashboardArea">
-                        {property.area_sqft} sq.ft.
+                        {areaText(property.property_type, property.area_sqft)}
                       </p>
                     )}
 
@@ -1444,15 +1445,7 @@ const toggleSave = id => {
                   />
                 </label>
 
-                <label>
-                  Area (sq.ft.)
-                  <input
-                    name="area_sqft"
-                    type="number"
-                    min="0"
-                    defaultValue={editingProperty.area_sqft || ''}
-                  />
-                </label>
+                <AreaField first={editingProperty.property_type || 'Apartment'} sqft={editingProperty.area_sqft} />
               </div>
 
               <div className="formRow">
@@ -1586,7 +1579,7 @@ const toggleSave = id => {
 
                 <span>
                   <Ruler/>
-                  {detail.area.toLocaleString()} sqft
+                  {areaText(detail.type, detail.area)}
                 </span>
               </div>
 
@@ -1793,15 +1786,7 @@ const toggleSave = id => {
                   />
                 </label>
 
-                <label>
-                  Area (sqft)
-                  <input
-                    name="area_sqft"
-                    type="number"
-                    min="1"
-                    placeholder="Area"
-                  />
-                </label>
+                <AreaField />
               </div>
 
               <div className="formRow">

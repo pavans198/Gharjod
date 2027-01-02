@@ -78,7 +78,7 @@ function checkListing(req, res, next) {
   if (!text(b.property_type, 60)) return bad('Property type is required');
   if (!(Number(b.price) > 0 && Number(b.price) < 1e12)) return bad('Price must be a positive number');
   for (const k of ['area_sqft', 'bedrooms', 'bathrooms']) {
-    if (b[k] && !(Number.isInteger(Number(b[k])) && Number(b[k]) >= 0 && Number(b[k]) <= 1000000)) return bad(k + ' must be a whole number, 0 or more');
+    if (b[k] && !(Number.isInteger(Number(b[k])) && Number(b[k]) >= 0 && Number(b[k]) <= (k === 'area_sqft' ? 500000000 : 1000000))) return bad(k + ' must be a whole number, 0 or more');
   }
   if (b.image_url && !/^https?:\/\//i.test(b.image_url)) return bad('Image URL must start with http or https');
   next();

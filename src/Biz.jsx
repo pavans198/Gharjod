@@ -1,5 +1,6 @@
 import { getPhone } from './Phone.jsx';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { homeLoan, useFormType } from './land.jsx';
 import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
 import './biz.css';
@@ -42,15 +43,20 @@ export async function saveExtras(id, data, photos) {
   }
 }
 
-function Fields({ business, emi }) {
+function Fields({ business, emi, type }) {
+  const ref = useRef(null);
+  const chosen = useFormType(ref, type);
   return (
     <>
       <label>Business name (optional)<input name="business_name" maxLength={80} defaultValue={business} placeholder="e.g. Pavan Property Services" /></label>
+      <span ref={ref} hidden />
+      {homeLoan(chosen) && <>
       <label>Down payment in rupees (optional, for EMI)<input name="down_payment" type="number" min="0" step="1000" defaultValue={emi.down_payment} placeholder="e.g. 500000" /></label>
       <div className="formRow">
         <label>Interest % a year<input name="emi_rate" type="number" min="1" max="30" step="0.05" defaultValue={emi.rate || 8.5} /></label>
         <label>Loan years<input name="emi_years" type="number" min="1" max="30" defaultValue={emi.years || 20} /></label>
       </div>
+      </>}
     </>
   );
 }
@@ -67,7 +73,7 @@ export function NewListingFields() {
   );
 }
 
-export function EditExtras({ id }) {
+export function EditExtras({ id, type }) {
   const [form, setForm] = useState(null);
   const open = async () => {
     try { setForm({ business: (await call('/biz/me')).business, emi: await call('/biz/emi/' + id) }); }
@@ -80,14 +86,14 @@ export function EditExtras({ id }) {
   };
   return (
     <>
-      <button type="button" className="savedBtn" onClick={open}>EMI and business</button>
+      <button type="button" className="savedBtn" onClick={open}>{homeLoan(type) ? 'EMI and business' : 'Business name'}</button>
       {form && createPortal(
         <div className="overlay" onClick={() => setForm(null)}>
           <div className="formModal bizModal" onClick={e => e.stopPropagation()}>
             <button type="button" className="close" onClick={() => setForm(null)}>X</button>
-            <h2>EMI and business name</h2>
+            <h2>{homeLoan(type) ? 'EMI and business name' : 'Business name'}</h2>
             <form className="listingForm" onSubmit={save}>
-              <Fields business={form.business} emi={form.emi} />
+              <Fields business={form.business} emi={form.emi} type={type} />
               <button className="sellBtn submitBtn" type="submit">Save</button>
             </form>
           </div>

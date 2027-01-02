@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
+import { areaText, isLand } from './land.jsx';
 import './trust.css';
 
 const call = async (path, method = 'GET', body) => {
@@ -50,8 +51,8 @@ export function CompareBar({ properties }) {
   const items = list.map(id => properties.find(p => p.id === id)).filter(Boolean);
   if (!items.length) return null;
   const rows = [['Price', p => p.priceLabel], ['For', p => p.purpose], ['Type', p => p.type], ['Location', p => p.location],
-    ['Bedrooms', p => p.beds || '-'], ['Bathrooms', p => p.baths || '-'], ['Area (sqft)', p => p.area || '-'],
-    ['Price per sqft', p => p.area ? '\u20B9' + Math.round(p.price / p.area).toLocaleString('en-IN') : '-']];
+    ['Bedrooms', p => p.beds || '-'], ['Bathrooms', p => p.baths || '-'], ['Area', p => p.area ? areaText(p.type, p.area) : '-'],
+    ['Price per sqft / acre', p => p.area ? '\u20B9' + Math.round(p.price / p.area * (isLand(p.type) ? 43560 : 1)).toLocaleString('en-IN') + (isLand(p.type) ? ' / acre' : ' / sqft') : '-']];
   return createPortal(
     <>
       <button type="button" className="compareFab" onClick={() => setOpen(true)}>Compare ({items.length})</button>
