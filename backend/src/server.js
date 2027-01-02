@@ -2,6 +2,7 @@
 import { security } from './security.js';
 import { accountSession, accountRoutes, checkAccount, notifyEnquiry } from './account.js';
 import adminRoutes from './routes/admin.js';
+import consoleRoutes from './routes/console.js';
 import profileRoutes from './routes/profile.js';
 import fs from 'fs';
 import crypto from 'crypto';
@@ -115,6 +116,7 @@ app.use('/api/account', accountRoutes);
 app.post('/api/enquiries', notifyEnquiry);
 app.use('/api/profile', profileRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/console', consoleRoutes);
 app.post('/api/auth/register', checkSignup);
 app.use('/api/otp', otpRoutes);
 app.use('/api/auth', passwordRoutes);

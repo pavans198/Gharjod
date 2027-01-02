@@ -1,0 +1,27 @@
+.ac{position:fixed;inset:0;z-index:1500;display:grid;grid-template-columns:210px 1fr;background:#f4f7f5;color:#17251f}
+.ac nav{background:#0c241c;padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+.ac nav strong{color:#fff;margin:0 8px 14px}
+html .ac nav button{background:none;border:0;color:#b9cbc3;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}
+html .ac nav button.on{background:#0f5c45;color:#fff}
+.ac main{overflow:auto;padding:20px;min-width:0}
+.ac header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ac h2{margin:0 auto 0 0}
+.ac h3{margin:0 0 10px;font-size:15px}
+.ac input,.ac select,html .ac main button{border:1px solid #d6dfda;background:#fff;color:#17251f;border-radius:8px;padding:8px 12px;font:inherit;font-size:14px}
+html .ac main button{cursor:pointer}
+html .ac main .danger,.acError{color:#a33}
+html .ac main .acAlert{display:block;width:100%;text-align:left;background:#fff3e2;border:1px solid #f0c889;border-radius:8px;padding:10px 12px;margin:0 0 10px}
+.acStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+.acStats.wide{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.acCard{background:#fff;border:1px solid #d6dfda;border-radius:12px;padding:16px}
+.acStats .acCard>b{display:block;font-size:30px;color:#0f5c45}
+.acBar{display:grid;grid-template-columns:80px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.acBar i{background:#eef3f0;border-radius:6px;height:10px}
+.acBar b{display:block;height:100%;background:#0f5c45;border-radius:6px}
+.acBar em{font-style:normal;text-align:right}
+.acRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #e8eeeb;padding:10px 0}
+.acRow>div{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.acRow small{display:block;color:#5b6b63}
+.acTag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef3f0}
+.acTag.pending{background:#fff3e2}.acTag.rejected{background:#fdeaea}
+@media(max-width:700px){.ac{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ac nav{flex-direction:row;overflow-x:auto;padding:8px}.ac nav strong{display:none}}

@@ -15,6 +15,7 @@ import './featured.js';
 import './reset.js';
 import './effects.js';
 import AuthModal from './AuthModal.jsx';
+import AdminConsole from './AdminConsole.jsx';
 import NearMe from './NearMe.jsx';
 import { LangToggle, WantsLink, Wants, QrBoard } from './More.jsx';
 import './footer.css';
@@ -587,6 +588,7 @@ const toggleSave = id => {
             </button>
           )}
 
+          {authUser?.role === 'admin' && <AdminConsole />}
           {authUser?.role === 'admin' && <ReportsButton />}
           {authUser?.role === 'admin' && <AgentsButton />}
           {authUser && authUser.role === 'agent' && (
@@ -660,6 +662,7 @@ const toggleSave = id => {
             <button onClick={() => { setMenu(false); setAuthMode('login'); }}>Login</button>
             <button onClick={() => { setMenu(false); setAuthMode('register'); }}>Register</button>
           </>)}
+          {authUser?.role === 'admin' && <AdminConsole />}
           {authUser?.role === 'admin' && <ReportsButton />}
           {authUser?.role === 'admin' && <AgentsButton />}
           {authUser?.role === 'admin' && <button onClick={() => { setMenu(false); loadAdminPendingListings(); }}>Admin Panel</button>}
