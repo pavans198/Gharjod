@@ -16,6 +16,7 @@ import './reset.js';
 import './effects.js';
 import AuthModal from './AuthModal.jsx';
 import AdminConsole from './AdminConsole.jsx';
+import { VerifyMine, NumberBadge } from './WhatsApp.jsx';
 import NearMe from './NearMe.jsx';
 import { LangToggle, WantsLink, Wants, QrBoard } from './More.jsx';
 import './footer.css';
@@ -914,7 +915,7 @@ const toggleSave = id => {
                       </div>
 
                       <h3>{p.title}</h3>
-                      <BizName id={p.id} />
+                      <BizName id={p.id} /><NumberBadge id={p.id} />
 
                       <div className="location">
                         <MapPin size={15}/>
@@ -1045,6 +1046,7 @@ const toggleSave = id => {
               <div>
                 <h2>{authUser?.role === 'customer' ? 'My properties' : 'Agent Dashboard'}</h2>
                 <p>Manage your property listings</p>
+                <VerifyMine />
               </div>
 
               <div className="dashboardActions">
@@ -1549,7 +1551,7 @@ const toggleSave = id => {
               </div>
 
               <h2>{detail.title}</h2>
-              <BizName id={detail.id} />
+              <BizName id={detail.id} /><NumberBadge id={detail.id} />
 
               <div className="location">
                 <MapPin size={16}/>

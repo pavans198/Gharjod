@@ -1,9 +1,10 @@
+import { Numbers } from './WhatsApp.jsx';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
 import './console.css';
 
-const TABS = ['Overview', 'Properties', 'Enquiries', 'Users', 'Agents', 'Admins', 'Activity'];
+const TABS = ['Overview', 'Properties', 'Enquiries', 'Users', 'Agents', 'Numbers', 'Admins', 'Activity'];
 const day = d => new Date(d).toLocaleDateString('en-IN');
 
 const csv = (name, list) => {
@@ -87,11 +88,12 @@ export default function AdminConsole() {
       <main>
         <header>
           <h2>{tab}</h2>
-          {tab !== 'Overview' && <input placeholder="Search" value={search} onChange={e => setSearch(e.target.value)} />}
-          {tab !== 'Overview' && strong && <button type="button" onClick={() => csv('gharjod-' + tab.toLowerCase(), list)}>Export CSV</button>}
+          {tab !== 'Overview' && tab !== 'Numbers' && <input placeholder="Search" value={search} onChange={e => setSearch(e.target.value)} />}
+          {tab !== 'Overview' && tab !== 'Numbers' && strong && <button type="button" onClick={() => csv('gharjod-' + tab.toLowerCase(), list)}>Export CSV</button>}
           <button type="button" onClick={load}>Refresh</button>
         </header>
         {error && <p className="acError" role="alert">{error}</p>}
+        {tab === 'Numbers' && <Numbers />}
         {tab === 'Overview' && (
           <>
             {pending > 0 && <button type="button" className="acAlert" onClick={() => { setTab('Properties'); setSearch('pending'); }}>{pending} listings are waiting for approval</button>}
@@ -105,7 +107,7 @@ export default function AdminConsole() {
             </div>
           </>
         )}
-        {tab !== 'Overview' && (
+        {tab !== 'Overview' && tab !== 'Numbers' && (
           <div className="acCard acTable">
             {!list.length && <p>Nothing found.</p>}
             {tab === 'Properties' && list.map(p => (
