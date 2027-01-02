@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { API_URL } from './api.js';
 import './console.css';
 
-const TABS = ['Overview', 'Properties', 'Enquiries', 'Users', 'Agents', 'Activity'];
+const TABS = ['Overview', 'Properties', 'Enquiries', 'Users', 'Agents', 'Admins', 'Activity'];
 const day = d => new Date(d).toLocaleDateString('en-IN');
 
 const csv = (name, list) => {
@@ -50,20 +50,38 @@ export default function AdminConsole() {
     catch (e) { setError(e.message); }
   };
 
+  const addAdmin = async event => {
+    event.preventDefault();
+    const form = event.target;
+    const email = form.email.value.trim().toLowerCase();
+    const grade = form.grade.value;
+    const user = data.users.find(u => u.email.toLowerCase() === email);
+    if (!user) return setError('No account has this email. Ask the person to register first.');
+    if (user.role === 'admin') return setError('This account is already an admin.');
+    if (!window.confirm('Give admin access to ' + user.name + ' (' + user.email + ')?')) return;
+    setError('');
+    try {
+      await call('/users/' + user.id, 'PUT', { role: 'admin' });
+      await call('/users/' + user.id, 'PUT', { grade });
+      form.reset();
+    } catch (e) { setError(e.message); }
+    await load();
+  };
+
   if (!data) return <button type="button" className="savedBtn" onClick={load}>Console</button>;
   const { me, properties, users } = data;
   const strong = me.grade !== 'manager';
   const match = r => Object.values(r).join(' ').toLowerCase().includes(search.toLowerCase());
   const agents = users.filter(u => u.role === 'agent');
   const pending = properties.filter(p => p.status === 'pending').length;
-  const list = (tab === 'Properties' ? properties : tab === 'Enquiries' ? data.leads : tab === 'Agents' ? agents : tab === 'Users' ? users : data.activity).filter(match);
+  const list = (tab === 'Properties' ? properties : tab === 'Enquiries' ? data.leads : tab === 'Agents' ? agents : tab === 'Users' ? users : tab === 'Admins' ? users.filter(u => u.role === 'admin') : data.activity).filter(match);
   const count = (items, key, names) => names.map(n => [n, items.filter(i => i[key] === n).length]);
 
   return createPortal(
     <div className="ac">
       <nav>
         <strong>GharJod Admin</strong>
-        {TABS.map(t => <button type="button" key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}
+        {TABS.filter(t => t !== 'Admins' || me.grade === 'super').map(t => <button type="button" key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}
         <button type="button" onClick={() => setData(null)}>Close</button>
       </nav>
       <main>
@@ -113,13 +131,31 @@ export default function AdminConsole() {
                 <div><b>{u.name}</b><small>{u.email} | {u.phone || 'no phone'} | joined {day(u.created_at)}</small></div>
                 {tab === 'Agents'
                   ? strong && <button type="button" onClick={() => act('/users/' + u.id, 'PUT', { verified: !u.verified })}>{u.verified ? 'Remove badge' : 'Verify'}</button>
-                  : <select value={u.role} disabled={!strong || u.id === me.id} onChange={e => act('/users/' + u.id, 'PUT', { role: e.target.value }, 'Change ' + u.email + ' to ' + e.target.value + '?')}>
-                      <option value="customer">customer</option><option value="agent">agent</option><option value="admin">admin</option>
+                  : u.role === 'admin' ? <span className="acTag">admin</span> : <select value={u.role} disabled={!strong || u.id === me.id} onChange={e => act('/users/' + u.id, 'PUT', { role: e.target.value }, 'Change ' + u.email + ' to ' + e.target.value + '?')}>
+                      <option value="customer">customer</option><option value="agent">agent</option>
                     </select>}
-                {tab === 'Users' && u.role === 'admin' && (
-                  <select value={u.grade || 'super'} disabled={me.grade !== 'super' || u.id === me.id} onChange={e => act('/users/' + u.id, 'PUT', { grade: e.target.value })}>
-                    <option value="super">Super Admin</option><option value="admin">Admin</option><option value="manager">Manager</option>
-                  </select>
+              </div>
+            ))}
+            {tab === 'Admins' && (
+              <form className="acRow" onSubmit={addAdmin}>
+                <div><b>Add an admin</b><small>The person must have a GharJod account with a password.</small></div>
+                <input name="email" type="email" placeholder="Email of the person" required />
+                <select name="grade" defaultValue="manager">
+                  <option value="manager">Manager</option><option value="admin">Admin</option><option value="super">Super Admin</option>
+                </select>
+                <button type="submit">Make admin</button>
+              </form>
+            )}
+            {tab === 'Admins' && list.map(u => (
+              <div className="acRow" key={u.id}>
+                <div><b>{u.name}</b><small>{u.email} | {u.phone || 'no phone'}</small></div>
+                {u.id === me.id ? <span className="acTag">You (Super Admin)</span> : (
+                  <>
+                    <select value={u.grade || 'super'} onChange={e => act('/users/' + u.id, 'PUT', { grade: e.target.value })}>
+                      <option value="super">Super Admin</option><option value="admin">Admin</option><option value="manager">Manager</option>
+                    </select>
+                    <button type="button" className="danger" onClick={() => act('/users/' + u.id, 'PUT', { role: 'customer' }, 'Remove admin access from ' + u.email + '?')}>Remove admin</button>
+                  </>
                 )}
               </div>
             ))}
