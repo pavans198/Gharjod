@@ -21,14 +21,20 @@ const call = async (path, method = 'GET', body, type = 'application/json') => {
 export async function uploadPhotos(data) {
   const urls = [];
   for (const file of data.getAll('more_photos').filter(f => f.size).slice(0, 6)) {
-    urls.push((await call('/upload', 'POST', file, file.type)).url);
+    const name = file.name + ' (' + (file.size / 1048576).toFixed(1) + ' MB)';
+    const photoProblem = !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ? 'use a JPG, PNG or WEBP photo'
+      : file.size > 3 * 1048576 ? 'it is bigger than 3 MB' : '';
+    if (photoProblem) throw new Error(name + ': ' + photoProblem);
+    try { urls.push((await call('/upload', 'POST', file, file.type)).url); }
+    catch (error) { throw new Error(name + ' did not upload: ' + error.message); }
   }
   return urls;
 }
 
 export async function saveExtras(id, data, photos) {
   try {
-    await call('/biz/me', 'PUT', { business: data.get('business_name') });
+    const role = JSON.parse(localStorage.getItem('gharjod_user') || '{}').role;
+    if (role === 'agent') await call('/biz/me', 'PUT', { business: data.get('business_name') });
     if (data.get('down_payment')) await call('/biz/emi/' + id, 'PUT', { down: data.get('down_payment'), rate: data.get('emi_rate'), years: data.get('emi_years') });
     if (photos.length) await call('/details/' + id, 'PUT', { photos, amenities: [], furnishing: '' });
   } catch (error) {
