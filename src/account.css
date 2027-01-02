@@ -1,0 +1,94 @@
+/* login window */
+.authBrand{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;font:800 22px Manrope,sans-serif}
+.authBrand i{font-style:normal;color:#e07b1f}
+html body .authModal h2,html body .authModal>.formIntro{text-align:center}
+.authModal .roles{margin-bottom:16px}
+html body .authModal label.check,html body .dash label.check{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-size:13px;font-weight:500}
+html body .authModal label.check input{width:18px;height:18px;flex:none;margin:0;padding:0;accent-color:#0f5c45}
+.check a,.authFoot a{color:#0f5c45;text-decoration:underline}
+.authModal>label.check{margin-bottom:16px}
+.authRow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.authFoot{margin:16px 0 0;text-align:center;font-size:13px;color:#66746d}
+.googleArea{display:grid;gap:16px}
+.googleBtn{display:flex;justify-content:center;min-height:44px}
+.or{display:flex;align-items:center;gap:12px;color:#7c8a83;font-size:12px}
+.or::before,.or::after{content:"";height:1px;flex:1;background:#dfe5e2}
+button[aria-busy="true"]::before,.spinner{content:"";display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+button[aria-busy="true"]::before{margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* profile dashboard */
+.dash{--card:#fff;--soft:#f4f6f5;--text:#15211d;--dim:#5d6b66;--edge:#e1e6e3;position:relative;display:grid;grid-template-columns:232px 1fr;width:min(860px,96vw);height:min(620px,92vh);overflow:hidden;border-radius:24px;background:var(--card);color:var(--text);box-shadow:0 32px 80px -24px #0008}
+.dash aside{background:var(--soft);border-right:1px solid var(--edge);padding:24px 16px;overflow:auto;text-align:center}
+.dash aside h2{margin:12px 0 0;font:800 17px Manrope,sans-serif;overflow-wrap:anywhere}
+.dash aside p{margin:4px 0 16px;color:var(--dim);font-size:13px;text-transform:capitalize}
+.dash nav{display:grid;gap:4px;text-align:left}
+html body .dash nav button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:transparent;color:var(--dim);font-weight:600;font-size:14px}
+html body .dash nav button.on{background:var(--card);color:#0f7a55;box-shadow:0 2px 8px #0000001a}
+.dash section{padding:32px;overflow:auto}
+.dash h3{margin:0;font:800 22px Manrope,sans-serif}
+.dash section p{margin:0;color:var(--dim);line-height:1.6}
+html body .dash .listingForm{margin:0}
+html body .dash .listingForm label{color:var(--dim)}
+html body .dash input:not([type="checkbox"]):not([type="file"]){background:var(--card);color:var(--text);border:1px solid var(--edge);border-radius:10px;padding:12px;width:100%;box-sizing:border-box}
+html body .dash input[readonly]{background:var(--soft)}
+html body .dash .close{position:absolute;top:12px;right:12px;width:36px;height:36px;background:var(--soft);color:var(--text)}
+.dash dl{display:grid;margin:0;border:1px solid var(--edge);border-radius:12px}
+.dash dl div{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--edge)}
+.dash dl div:first-child{border-top:0}
+.dash dt{color:var(--dim);font-size:13px}
+.dash dd{margin:0;font-weight:600;font-size:14px;text-align:right}
+.dashRow{display:flex;gap:12px;flex-wrap:wrap}
+html body .dash .ghost{justify-self:start;padding:12px 20px;border-radius:10px;border:1px solid var(--edge);background:var(--card);color:var(--text);font-weight:600}
+html body .dash .danger{justify-self:start;padding:12px 20px;border-radius:10px;background:#b42318;color:#fff;font-weight:700}
+.avatarPick{position:relative;display:inline-block;width:88px;height:88px;cursor:pointer}
+.avatarPick img,.avatarPick>span{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;object-fit:cover;background:#0f5c45;color:#fff;font:800 32px Manrope,sans-serif}
+.avatarPick>i{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#c2410c;color:#fff;border:2px solid var(--soft)}
+.avatarPick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.avatarPick:focus-within{outline:3px solid #0f5c4566;border-radius:50%}
+html body .dash label.switchRow{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding:12px 16px;border:1px solid var(--edge);border-radius:12px}
+.switchRow span{display:grid;gap:4px}
+.switchRow b{color:var(--text);font-size:14px}
+.switchRow small{font-weight:500}
+.switchRow input{width:20px;height:20px;flex:none;accent-color:#0f7a55}
+.dashNote{margin-top:16px!important;padding:12px 16px;border-radius:10px;background:#fdeceb;color:#8f1d14!important;font-weight:600}
+.dashNote.ok{background:#e4f4ec;color:#0a5c3c!important}
+.dashWait{grid-column:1/-1;display:grid;place-items:center;padding:32px;color:#0f7a55}
+@media (max-width:700px){
+.dash{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:94vh}
+.dash aside{padding:16px 12px 8px;border-right:0;border-bottom:1px solid var(--edge)}
+.dash aside p{margin-bottom:8px}
+.dash .avatarPick,.dash .avatarPick img,.dash .avatarPick>span{width:64px;height:64px}
+.dash nav{display:flex;overflow:auto;padding-bottom:4px}
+html body .dash nav button{white-space:nowrap}
+.dash section{padding:20px 16px}
+}
+
+/* theme switch */
+html body .themeBtn{position:fixed;left:16px;bottom:144px;z-index:9;width:44px;height:44px;border-radius:50%;background:#fff;color:#0f5c45;border:1px solid #0f5c45;font-size:20px;line-height:1;box-shadow:0 4px 16px #0003}
+
+/* dark mode */
+html.dark{color-scheme:dark;--ink:#eaf1ee;--muted:#a7b8b1;--line:#2a3b34;--bg:#0f1714;--brand-soft:#1b2e27;--g-paper:#0f1714}
+html.dark body{background:#0f1714;color:#eaf1ee}
+html.dark .nav,html.dark .mobileMenu{background:#121d19!important;box-shadow:0 0 0 100vmax #121d19}
+html.dark .mobileMenu{box-shadow:none}
+html.dark .mobileMenu button{color:#fff}
+html.dark body :is(.searchBox,.propertyCard,.detailModal,.formModal,.authModal,.wants form,.ctaSteps div,.tile,.panel,.dashboardProperty,.dashboardStat,.dashboardHeader,.empty){background:#17241f!important;color:#eaf1ee;border-color:#2a3b34}
+html.dark body .overlay .agentDashboard,html.dark body .cta{background:#121d19;color:#eaf1ee}
+html.dark body :is(h1,h2,h3,h4,.price,.gharjodName,.footBrand,.searchField input,.searchField select,dd,.switchRow b){color:#eaf1ee!important}
+html.dark body .hero :is(h1,h1 em){color:#fff!important}
+html.dark body .hero h1 em{color:#8fe0bd!important}
+html.dark body :is(.navlinks,.location,.features,.formIntro,.sectionHead p,.resultCount,.listingForm label,.filterBar label,.searchField label,.detailContent p,.cta p,footer,.authFoot){color:#a7b8b1}
+html.dark body :is(.listingForm input,.listingForm select,.listingForm textarea,.filterBar input,.filterBar select,.enquiryInput,.authModal input:not([type="checkbox"]),.authModal select,.wants input,.wants select,select){background:#0f1714;color:#eaf1ee;border-color:#33483f}
+html.dark body :is(.savedBtn,.quickContact a,.authTabs button:not(.active),.roles button:not(.on),.searchTabs button:not(.active),.contactBtn){background:#1b2a24!important;color:#eaf1ee!important;border-color:#33483f}
+html.dark body :is(.searchTabs button.active){background:#17241f;color:#8fe0bd}
+html.dark body .roles button.on{background:#1b3a2e;color:#8fe0bd}
+html.dark .dash{--card:#17241f;--soft:#121d19;--text:#eaf1ee;--dim:#a7b8b1;--edge:#2a3b34}
+html.dark body .themeBtn{background:#17241f;color:#fbbf24;border-color:#33483f}
+html.dark :is(.linkBtn,.check a,.authFoot a){color:#8fe0bd}
+/* small phones: these buttons are all in the menu too */
+@media (max-width:600px){html body .navright .savedBtn:not(.loginBtn):not(.joinBtn),html body .navright .sellBtn{display:none}}
+html.dark body :is(.localities,.nearMe,.typeChips) button{background:#1b2a24;color:#eaf1ee;border-color:#33483f}
+html.dark body .profileBtn{background:#1b3a2e;color:#8fe0bd}
+/* the floating buttons stay out of the way while a window is open */
+body:has(.overlay) .langBtn,body:has(.overlay) .themeBtn{display:none}

@@ -1,5 +1,6 @@
 ﻿import express from 'express';
 import { security } from './security.js';
+import { accountSession, accountRoutes, checkAccount, notifyEnquiry } from './account.js';
 import adminRoutes from './routes/admin.js';
 import profileRoutes from './routes/profile.js';
 import fs from 'fs';
@@ -37,6 +38,8 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: '100kb' }));
+app.post('/api/auth/register', checkAccount);
+app.use(accountSession);
 app.use(security);
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 900, message: { message: 'Too many requests. Try again later.' } }));
 app.use('/api/upload', rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, message: { message: 'Too many uploads. Try again later.' } }));
@@ -108,6 +111,8 @@ app.use('/api/upload', (err, req, res, next) => {
   next(err);
 });
 
+app.use('/api/account', accountRoutes);
+app.post('/api/enquiries', notifyEnquiry);
 app.use('/api/profile', profileRoutes);
 app.use('/api/admin', adminRoutes);
 app.post('/api/auth/register', checkSignup);

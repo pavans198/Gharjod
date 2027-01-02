@@ -25,6 +25,7 @@ import { Localities, DeepLink, DetailExtras, ReportsButton } from './Extras.jsx'
 
 import { API_URL } from './api.js';
 import './ui.css';
+import './account.js';
 import './upgrade.js';
 
 
@@ -604,7 +605,7 @@ const toggleSave = id => {
 
           {authUser ? (
             <button className="savedBtn logoutBtn" onClick={() => {
-              localStorage.removeItem('gharjod_token');
+              window.gjLogout?.(); localStorage.removeItem('gharjod_token');
               localStorage.removeItem('gharjod_user');
               setAuthUser(null);
             }}>
@@ -665,7 +666,7 @@ const toggleSave = id => {
           {authUser?.role === 'agent' && <button onClick={() => { setMenu(false); loadAgentListings(); }}>Agent Dashboard</button>}
           {authUser?.role === 'customer' && <button onClick={() => { setMenu(false); loadCustomerEnquiries(); }}>Customer Dashboard</button>}
           <button onClick={() => { setMenu(false); setShowSaved(v => !v); setPurpose('All'); }}>{showSaved ? 'Explore' : 'Saved (' + saved.length + ')'}</button>
-          {authUser && <button onClick={() => { setMenu(false); localStorage.removeItem('gharjod_token'); localStorage.removeItem('gharjod_user'); setAuthUser(null); }}>Logout</button>}
+          {authUser && <button onClick={() => { setMenu(false); window.gjLogout?.(); localStorage.removeItem('gharjod_token'); localStorage.removeItem('gharjod_user'); setAuthUser(null); }}>Logout</button>}
         </div>
       )}
 

@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db.js';
 import { mailReady, sendMail } from '../mailer.js';
+import { setProfile } from '../account.js';
 
 const router = Router();
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, message: { message: 'Too many attempts. Try again in 15 minutes.' } });
@@ -47,7 +48,7 @@ router.post('/forgot', limiter, async (req, res) => {
       await pool.execute(
         'REPLACE INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
         [rows[0].id, hashOf(token)]);
-      const site = process.env.SITE_URL || 'http://localhost:5173';
+      const site = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173';
       // not awaited, so the reply takes the same time for unknown emails
       deliver(rows[0].email, site + '/?reset=' + token).catch(error => console.error('Reset email error:', error.message));
     }
@@ -72,6 +73,7 @@ router.post('/reset', limiter, async (req, res) => {
     const [used] = await pool.execute('DELETE FROM password_resets WHERE token_hash = ?', [hashed]);
     if (!used.affectedRows) return res.status(400).json({ message: 'This link has already been used' });
     await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(password, 12), rows[0].user_id]);
+    await setProfile(rows[0].user_id, { has_password: 1, email_verified: 1 });
     res.json({ message: 'Password changed. You can log in now.' });
   } catch (error) {
     console.error('Reset password error:', error);

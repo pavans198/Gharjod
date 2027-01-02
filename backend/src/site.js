@@ -11,13 +11,15 @@ export function site(app) {
   if (!fs.existsSync(dist + 'index.html')) return console.error('Website not built: run npm run build first');
   const pages = express.Router();
   pages.use(helmet({
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: { directives: {
-      scriptSrc: ["'self'", 'https://checkout.razorpay.com'],
-      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      scriptSrc: ["'self'", 'https://accounts.google.com/gsi/client', 'https://checkout.razorpay.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style', 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
       imgSrc: ["'self'", 'data:', 'https:'],
-      connectSrc: ["'self'", 'https://*.razorpay.com'],
-      frameSrc: ['https://*.razorpay.com'],
+      connectSrc: ["'self'", 'https://accounts.google.com/gsi/', 'https://*.razorpay.com'],
+      frameSrc: ["https://accounts.google.com/gsi/", 'https://*.razorpay.com'],
       upgradeInsecureRequests: null
     } }
   }));
