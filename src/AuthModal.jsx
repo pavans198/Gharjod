@@ -39,6 +39,10 @@ export default function AuthModal({ mode, onClose, onSuccess }) {
     catch { throw new Error('Could not reach the server. Check your internet and try again.'); }
     const data = await res.json().catch(() => null);
     if (!data) throw new Error('The server is starting. Please try again in a minute.');
+    if (!res.ok && data.needCode) {
+      const adminCode = window.prompt(data.message);
+      if (adminCode) return post(path, { ...body, adminCode });
+    }
     if (!res.ok) throw Object.assign(new Error(data.message || 'Authentication failed'), data);
     return data;
   };
