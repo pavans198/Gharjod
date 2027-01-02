@@ -25,6 +25,7 @@ import { Localities, DeepLink, DetailExtras, ReportsButton } from './Extras.jsx'
 
 import { API_URL } from './api.js';
 import './ui.css';
+import './upgrade.js';
 
 
 const money = n =>

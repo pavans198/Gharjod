@@ -1,0 +1,48 @@
+/* 1 design system: 3 colours, 2 fonts, 8px spacing */
+:root{--g-green:#0f3d30;--g-paper:#f6f7f5;--g-orange:#c2410c;--g-orange-dark:#9a3412;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;--t-head:clamp(40px,6vw,72px);--t-body:16px;--t-label:13px}
+
+/* 4 sixty-thirty-ten: light surfaces, green brand, orange only on main actions */
+html body{background:var(--g-paper)}
+html body .searchBtn,html body .sellBtn,html body .submitBtn,html body .sellBtn.light,html body .cta .sellBtn.light,html body .wantsLink button,html body .wants form button,html body .authModal button[type="submit"]{background:var(--g-orange);border-color:var(--g-orange);color:#fff}
+html body .searchBtn:hover,html body .sellBtn:hover,html body .submitBtn:hover,html body .cta .sellBtn.light:hover,html body .authModal button[type="submit"]:hover{background:var(--g-orange-dark)}
+
+/* 2 eight point grid */
+html body .cards{gap:var(--s3)}
+html body .cardBody{padding:var(--s2)}
+html body .listings{margin:var(--s8) auto}
+html body .sectionHead{margin-bottom:var(--s3)}
+html body .cta{padding:var(--s6);margin-bottom:var(--s8)}
+html body .searchBox{padding:var(--s2);gap:var(--s2)}
+html body .listingForm{gap:var(--s2)}
+
+/* 3 type scale: headline, body, label */
+html body{font-size:var(--t-body)}
+html body .hero h1{font:800 var(--t-head)/1.08 Manrope,sans-serif;letter-spacing:-2px}
+html body .sectionHead h2,html body .cta h2{font-family:Manrope,sans-serif}
+html body .heroText>p{font-size:var(--t-body)}
+html body .searchField label,html body .filterBar label,html body .listingForm label,html body .location,html body .features span{font-size:var(--t-label)}
+
+/* 5 and 6: hero that goes from night to day, with a glass card */
+html body .hero{--day:0;min-height:520px;perspective:1000px}
+html body .heroVisual>img{filter:brightness(calc(.6 + var(--day) * .45)) saturate(calc(.75 + var(--day) * .35))}
+html body .heroVisual::before{content:"";position:absolute;inset:0;z-index:1;opacity:var(--day);background:linear-gradient(180deg,#0f3d3000 35%,#f59e0b59 78%,#fb923c73)}
+html body .heroVisual::after{z-index:1;opacity:calc(1 - var(--day) * .3);background:radial-gradient(2px 2px at 58% 14%,#fff9,#fff0),radial-gradient(2px 2px at 74% 27%,#fff8,#fff0),radial-gradient(1px 1px at 88% 12%,#fff,#fff0),radial-gradient(2px 2px at 66% 40%,#fff6,#fff0),linear-gradient(100deg,#061527f2 0,#0b1f3ab3 48%,#2a1b4d4d)}
+.gjGlass{position:absolute;z-index:2;top:88px;right:max(24px,calc((100% - 1184px)/2));width:320px;padding:var(--s3);border-radius:var(--s2);color:#fff;background:#ffffff1f;border:1px solid #ffffff47;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 32px 64px -24px #000a;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out}
+.gjGlass h3{margin:0 0 var(--s2);font:800 22px/1.3 Manrope,sans-serif}
+.gjGlass ul{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s1);font-size:14px}
+.gjGlass li::before{content:"\2713";margin-right:var(--s1);color:#fdba74;font-weight:800}
+html body .gjGlass button{width:100%;height:var(--s6);border-radius:12px;background:var(--g-orange);color:#fff;font-weight:700}
+@media (max-width:980px){.gjGlass{display:none}html body .hero{min-height:0}}
+
+/* 7 hover, press and success on every button */
+html body button{transition:transform .12s ease,filter .15s ease,box-shadow .2s ease,background-color .2s ease}
+@media (hover:hover){html body button:not(:disabled):hover{filter:brightness(1.05);transform:translateY(-1px)}}
+html body button:not(:disabled):active{transform:scale(.96);filter:brightness(.95)}
+html body button:disabled{opacity:.65;cursor:progress}
+html body button.close:hover,html body button.close:active{transform:none}
+html body button.gjDone{background:#15803d!important;border-color:#15803d!important;animation:gjPop .4s ease}
+html body button.gjDone::after{content:" \2713";font-weight:800}
+html body .heart.hearted{animation:gjPop .35s ease}
+html body .profileNote.ok,html body .authModal .notice{animation:gjPop .35s ease}
+@keyframes gjPop{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

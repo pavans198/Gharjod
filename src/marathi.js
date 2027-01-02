@@ -1,5 +1,10 @@
 // English text on the left, Marathi on the right. Add more lines here any time.
 const WORDS = {
+  'Your next home in Pune': 'पुण्यात तुमचं नवं घर',
+  'Buy or rent': 'खरेदी किंवा भाडं',
+  'Contact agents directly': 'एजंटशी थेट बोला',
+  'Free to list right now': 'सध्या लिस्टिंग मोफत',
+  'Browse homes': 'घरं पहा',
   'Use my location': '\u092E\u093E\u091D\u0902 \u0920\u093F\u0915\u093E\u0923 \u0935\u093E\u092A\u0930\u093E', 'All areas': '\u0938\u0930\u094D\u0935 \u092D\u093E\u0917',
   'Discover properties to buy or rent, with local listings and direct connections to property owners and agents.': 'खरेदी किंवा भाड्यासाठी स्थानिक प्रॉपर्टी पहा आणि मालक व एजंटशी थेट बोला.',
   'Find your match in the neighbourhoods you love.': 'तुमच्या आवडत्या भागात योग्य प्रॉपर्टी शोधा.',
