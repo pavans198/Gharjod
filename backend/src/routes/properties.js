@@ -19,7 +19,7 @@ router.get('/mine', auth, lister, async (req, res) => {
 });
 // one number at a time, 30 an hour from one address
 const phoneLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 30, message: { message: 'Too many number requests. Try again after an hour.' } });
-router.get('/:id/phone', phoneLimit, async (req, res) => {
+router.get('/:id/phone', phoneLimit, auth, async (req, res) => {
   try {
     const [rows] = await pool.execute('SELECT u.phone FROM properties p JOIN users u ON u.id = p.user_id WHERE p.id = ? AND p.status = ?', [Number(req.params.id) || 0, 'approved']);
     if (!rows.length || !rows[0].phone) return res.status(404).json({ message: 'Phone number is not available.' });

@@ -3,8 +3,9 @@ import { Phone, MessageCircle } from 'lucide-react';
 import { API_URL } from './api.js';
 
 export async function getPhone(id) {
-  const res = await fetch(API_URL + '/properties/' + id + '/phone');
+  const res = await fetch(API_URL + '/properties/' + id + '/phone', { headers: { Authorization: 'Bearer ' + (localStorage.getItem('gharjod_token') || '') } });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new Error('Please log in to see the number');
   if (!res.ok) throw new Error(data.message || 'Could not load the number');
   return data.phone;
 }
