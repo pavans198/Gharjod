@@ -43,3 +43,11 @@ export function agent(req, res, next) {
 
   next();
 }
+
+// Agent or customer (owner) listing their own property
+export function lister(req, res, next) {
+  if (!['agent', 'customer'].includes(req.user?.role)) {
+    return res.status(403).json({ message: 'Login as owner or agent to list a property' });
+  }
+  next();
+}

@@ -125,7 +125,7 @@ router.get('/mine', auth, async (req, res) => {
 // Agent: enquiries for own properties
 router.get('/agent', auth, async (req, res) => {
   try {
-    if (req.user.role !== 'agent') {
+    if (!['agent', 'customer'].includes(req.user.role)) {
       return res.status(403).json({ message: 'Property Agent access required' });
     }
     const [rows] = await pool.execute(

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
-import { auth, admin, agent } from '../middleware/auth.js';
+import { auth, admin, agent, lister } from '../middleware/auth.js';
 
 const router = Router();
 const STATUS = ['New', 'Called', 'Visit fixed', 'Closed'];
@@ -30,12 +30,12 @@ router.put('/agents/:id', auth, admin, safe(async (req, res) => {
   res.json({ message: 'Saved' });
 }));
 
-router.get('/leads', auth, agent, safe(async (req, res) => {
+router.get('/leads', auth, lister, safe(async (req, res) => {
   const [rows] = await pool.execute('SELECT s.enquiry_id, s.status FROM lead_status s JOIN enquiries e ON e.id = s.enquiry_id JOIN properties p ON p.id = e.property_id WHERE p.user_id = ?', [req.user.id]);
   res.json(rows);
 }));
 
-router.put('/leads/:id', auth, agent, safe(async (req, res) => {
+router.put('/leads/:id', auth, lister, safe(async (req, res) => {
   if (!STATUS.includes(req.body?.status)) return res.status(400).json({ message: 'Unknown status' });
   const [own] = await pool.execute('SELECT e.id FROM enquiries e JOIN properties p ON p.id = e.property_id WHERE e.id = ? AND p.user_id = ?', [Number(req.params.id) || 0, req.user.id]);
   if (!own.length) return res.status(404).json({ message: 'Enquiry not found' });

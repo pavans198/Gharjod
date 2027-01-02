@@ -7,7 +7,7 @@ import profileRoutes from './routes/profile.js';
 import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { auth, agent } from './middleware/auth.js';
+import { auth, agent, lister } from './middleware/auth.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
@@ -93,7 +93,7 @@ app.use('/uploads', (req, res, next) => {
 }, express.static(uploadDir));
 app.get('/uploads/:name', sendPhoto);
 
-app.post('/api/upload', auth, agent,
+app.post('/api/upload', auth, lister,
   express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '3mb' }),
   (req, res, next) => {
     const b = req.body;

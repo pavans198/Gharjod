@@ -52,7 +52,8 @@ const mapProperty = p => ({
   tag: new Date(p.featured_until) > new Date() ? 'Featured' : 'Listing',
   description: p.description || 'Property details not provided.',
   agent_name: p.agent_name || '',
-  agent_phone: p.agent_phone || ''
+  agent_phone: p.agent_phone || '',
+  lister_role: p.lister_role || ''
 });
 
 const waNumber = phone => {
@@ -485,8 +486,8 @@ const toggleSave = id => {
 };
   const submit = async e => {
     e.preventDefault();
-    if (!authUser || authUser.role !== 'agent') {
-      setListingMessage('Only Property Agents can submit listings.');
+    if (!authUser || !['agent', 'customer'].includes(authUser.role)) {
+      setListingMessage('Please login to list your property.');
       return;
     }
 
@@ -600,6 +601,9 @@ const toggleSave = id => {
             </button>
           )}
           {authUser?.role === 'customer' && (
+            <button className="savedBtn" onClick={loadAgentListings}>My properties</button>
+          )}
+          {authUser?.role === 'customer' && (
             <button className="savedBtn" onClick={loadCustomerEnquiries}>
               Customer Dashboard
             </button>
@@ -624,7 +628,7 @@ const toggleSave = id => {
             </>
           )}
 
-          {authUser?.role === 'agent' && (
+          {['agent', 'customer'].includes(authUser?.role) && (
   <button className="sellBtn" onClick={() => setModal('add')}>
     <Plus size={17}/> List property
   </button>
@@ -649,7 +653,7 @@ const toggleSave = id => {
             How it works
           </a>
 
-          {authUser?.role === 'agent' && (
+          {['agent', 'customer'].includes(authUser?.role) && (
   <button onClick={() => {
     setMenu(false);
     setModal('add');
@@ -668,6 +672,7 @@ const toggleSave = id => {
           {authUser?.role === 'admin' && <button onClick={() => { setMenu(false); loadAdminPendingListings(); }}>Admin Panel</button>}
           {authUser?.role === 'agent' && <button onClick={() => { setMenu(false); loadAgentListings(); }}>Agent Dashboard</button>}
           {authUser?.role === 'customer' && <button onClick={() => { setMenu(false); loadCustomerEnquiries(); }}>Customer Dashboard</button>}
+          {authUser?.role === 'customer' && <button onClick={() => { setMenu(false); loadAgentListings(); }}>My properties</button>}
           <button onClick={() => { setMenu(false); setShowSaved(v => !v); setPurpose('All'); }}>{showSaved ? 'Explore' : 'Saved (' + saved.length + ')'}</button>
           {authUser && <button onClick={() => { setMenu(false); window.gjLogout?.(); localStorage.removeItem('gharjod_token'); localStorage.removeItem('gharjod_user'); setAuthUser(null); }}>Logout</button>}
         </div>
@@ -934,6 +939,7 @@ const toggleSave = id => {
                         </span>
                       </div>
 
+                      {p.lister_role === 'customer' && <small>Posted by owner</small>}
                       {p.agent_phone && (
                         <div className="quickContact">
                           <a href={'tel:' + p.agent_phone}><Phone size={15}/> Call</a>
@@ -992,7 +998,7 @@ const toggleSave = id => {
               Share your listing with people looking for their next home.
             </p>
 
-            {authUser?.role === 'agent' && (
+            {['agent', 'customer'].includes(authUser?.role) && (
   <button className="sellBtn light" onClick={() => setModal('add')}>
     <Plus size={18}/> Post a property
   </button>
@@ -1042,7 +1048,7 @@ const toggleSave = id => {
           <div className="agentDashboard" onClick={e => e.stopPropagation()}>
             <div className="dashboardHeader">
               <div>
-                <h2>Agent Dashboard</h2>
+                <h2>{authUser?.role === 'customer' ? 'My properties' : 'Agent Dashboard'}</h2>
                 <p>Manage your property listings</p>
               </div>
 
@@ -1347,7 +1353,7 @@ const toggleSave = id => {
                     )}
 
                     <div className="adminAgentInfo">
-                      <p><strong>Agent:</strong> {property.agent_name || 'Unknown'}</p>
+                      <p><strong>{property.lister_role === 'customer' ? 'Owner' : 'Agent'}:</strong> {property.agent_name || 'Unknown'}</p>
                       <p><strong>Email:</strong> {property.email || 'Not available'}</p>
                     </div>
 

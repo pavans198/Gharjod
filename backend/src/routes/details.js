@@ -2,7 +2,7 @@ import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db.js';
-import { auth, agent } from '../middleware/auth.js';
+import { auth, lister } from '../middleware/auth.js';
 
 const router = Router();
 const AMENITIES = ['Parking', 'Lift', 'Security', 'Power backup', 'Water supply', 'Gym', 'Swimming pool', 'Garden', 'Play area', 'CCTV'];
@@ -36,7 +36,7 @@ router.post('/:id/view', rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), sa
   res.json({ ok: true });
 }));
 
-router.put('/:id', auth, agent, safe(async (req, res) => {
+router.put('/:id', auth, lister, safe(async (req, res) => {
   const listing = await find(req.params.id);
   if (!listing || listing.user_id !== req.user.id) return res.status(404).json({ message: 'Listing not found' });
   const { photos, amenities, furnishing } = req.body || {};

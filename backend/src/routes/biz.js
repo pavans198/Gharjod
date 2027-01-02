@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import crypto from 'crypto';
 import { pool } from '../db.js';
-import { auth, admin, agent } from '../middleware/auth.js';
+import { auth, admin, agent, lister } from '../middleware/auth.js';
 
 const router = Router();
 // change prices and listing limits here
@@ -35,7 +35,7 @@ const checkLimit = safe(async (req, res, next) => {
   if (await used(req.user.id) >= plan.limit) return res.status(403).json({ message: 'Your ' + plan.name + ' plan allows ' + plan.limit + ' listings. Choose a bigger plan.' });
   next();
 });
-export const planLimit = (req, res, next) => (req.method === 'POST' && req.path === '/' ? auth(req, res, () => agent(req, res, () => checkLimit(req, res, next))) : next());
+export const planLimit = (req, res, next) => (req.method === 'POST' && req.path === '/' ? auth(req, res, () => lister(req, res, () => checkLimit(req, res, next))) : next());
 
 router.get('/plans', (req, res) => res.json({ plans: plans(), online: online(), launch: launch() }));
 
@@ -60,7 +60,7 @@ router.get('/emi/:id', safe(async (req, res) => {
   res.json(rows[0] || {});
 }));
 
-router.put('/emi/:id', auth, agent, safe(async (req, res) => {
+router.put('/emi/:id', auth, lister, safe(async (req, res) => {
   const down = Math.round(Number(req.body?.down)), rate = Number(req.body?.rate), years = Math.round(Number(req.body?.years));
   if (!(down >= 0 && down < 1e12 && rate > 0 && rate <= 30 && years >= 1 && years <= 30)) return res.status(400).json({ message: 'Check down payment, interest and years' });
   if (!await owns(req.params.id, req.user.id)) return res.status(404).json({ message: 'Listing not found' });
