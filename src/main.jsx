@@ -26,6 +26,7 @@ import { PropertyMore, ListingDetails } from './Listing.jsx';
 import { Localities, DeepLink, DetailExtras, ReportsButton } from './Extras.jsx';
 
 import { API_URL } from './api.js';
+import { LocationField, PlaceOptions, isPlace, matchPlace } from './places.jsx';
 import { AreaField, areaText, toSqft } from './land.jsx';
 import './ui.css';
 import './account.js';
@@ -145,13 +146,14 @@ const filtered = useMemo(() => {
     (type === 'All types' || p.type === type) &&
     (
       !query ||
-      p.location.toLowerCase().includes(query.toLowerCase()) ||
-      p.title.toLowerCase().includes(query.toLowerCase())
+      (isPlace(query)
+        ? matchPlace(p.location, query)
+        : (p.location + ' ' + p.title).toLowerCase().includes(query.toLowerCase()))
     ) &&
     (!max || p.price <= Number(max)) &&
     (!minPrice || p.price >= Number(minPrice)) &&
     (!minBeds || p.beds >= Number(minBeds)) &&
-    (!near || near.some(a => p.location.toLowerCase().includes(a)))
+    (!near || near.some(a => matchPlace(p.location, a)))
   );
   if (sort === 'low') list.sort((a, b) => a.price - b.price);
   if (sort === 'high') list.sort((a, b) => b.price - a.price);
@@ -753,13 +755,12 @@ const toggleSave = id => {
               <MapPin/>
 
               <div>
-                <label>LOCATION / KEYWORD</label>
+                <label>LOCATION</label>
 
-                <input
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                  placeholder="Area, city or property"
-                />
+                <select aria-label="Location" value={isPlace(query) ? query : ''} onChange={e => { setNear(null); setQuery(e.target.value); }}>
+                  <option value="">All locations</option>
+                  <PlaceOptions />
+                </select>
               </div>
             </div>
 
@@ -1470,14 +1471,7 @@ const toggleSave = id => {
                 </label>
               </div>
 
-              <label>
-                Location
-                <input
-                  name="location"
-                  defaultValue={editingProperty.location || ''}
-                  required
-                />
-              </label>
+              <LocationField key={editingProperty.id} value={editingProperty.location || ''} />
 
               <label>
                 Upload photo (JPG, PNG, WEBP, max 3 MB)
@@ -1800,14 +1794,7 @@ const toggleSave = id => {
                 </label>
               </div>
 
-              <label>
-                Location
-                <input
-                  name="location"
-                  required
-                  placeholder="Area, city"
-                />
-              </label>
+              <LocationField />
 
               <label>
                 Upload photo (JPG, PNG, WEBP, max 3 MB)

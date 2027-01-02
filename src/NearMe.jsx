@@ -27,13 +27,8 @@ export default function NearMe({ query, near, onArea, onNear }) {
       show();
     }, () => setStatus('Location is blocked or not available. Choose an area.'), { timeout: 10000 });
   };
-  const pick = e => { onNear(null); setStatus(''); onArea(e.target.value); if (e.target.value) show(); };
   return (
     <div className="localities">
-      <select aria-label="Area" value={AREAS.some(a => a[0] === query) ? query : ''} onChange={pick}>
-        <option value="">All areas</option>
-        {AREAS.map(a => <option key={a[0]} value={a[0]}>{a[0]}</option>)}
-      </select>
       <button type="button" className={near ? 'on' : ''} onClick={locate}>Use my location</button>
       {near && <button type="button" onClick={() => { onNear(null); setStatus(''); }}>Clear location</button>}
       {status && (near || !status.startsWith('Near you')) && <span role="status">{status}</span>}
