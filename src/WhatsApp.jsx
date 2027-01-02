@@ -13,12 +13,29 @@ export function VerifyMine() {
   const [me, setMe] = useState(null);
   useEffect(() => { call('/mine').then(setMe).catch(() => {}); }, []);
   if (!me) return null;
-  if (!me.phone) return <p>Add your mobile number in My profile to verify it.</p>;
+  if (!me.phone) return <AddNumber onSaved={() => call('/mine').then(setMe)} />;
   if (me.verified) return <p style={{ color: '#0f7a55', fontWeight: 700 }}>\u2714 {me.phone} is verified</p>;
   return (
     <p>
       <a className="savedBtn" target="_blank" rel="noopener noreferrer" href={'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('GharJod verify: ' + me.code)}>Verify {me.phone} on WhatsApp</a>
       <br /><small>Send the message from this same number. We will check it and mark it verified.</small>
+    </p>
+  );
+}
+
+function AddNumber({ onSaved }) {
+  const [phone, setPhone] = useState('');
+  const [error, setError] = useState('');
+  const save = async () => {
+    try { await call('/phone', 'POST', { phone }); onSaved(); }
+    catch (e) { setError(e.message); }
+  };
+  return (
+    <p>
+      <b>Buyers cannot call you without a number.</b><br />
+      <input type="tel" maxLength={10} placeholder="10 digit mobile number" value={phone} onChange={e => setPhone(e.target.value)} />{' '}
+      <button type="button" className="savedBtn" onClick={save}>Save number</button>
+      {error && <small role="alert"> {error}</small>}
     </p>
   );
 }

@@ -513,7 +513,8 @@ const toggleSave = id => {
         bedrooms: Number(data.get('bedrooms') || 0),
         bathrooms: Number(data.get('bathrooms') || 0),
         location: data.get('location'),
-        image_url: data.get('image_url') || null
+        image_url: data.get('image_url') || null,
+        phone: data.get('phone') || undefined
       };
       const photos = await uploadPhotos(data);
       if (!payload.image_url && photos[0]) payload.image_url = photos[0];

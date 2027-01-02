@@ -63,10 +63,13 @@ function Fields({ business, emi, type }) {
 
 export function NewListingFields() {
   const [business, setBusiness] = useState(null);
+  const [noPhone, setNoPhone] = useState(false);
+  useEffect(() => { call('/verify/mine').then(d => setNoPhone(!d.phone)).catch(() => {}); }, []);
   useEffect(() => { call('/biz/me').then(d => setBusiness(d.business)).catch(() => setBusiness('')); }, []);
   if (business === null) return null;
   return (
     <>
+      {noPhone && <label>Your mobile number (buyers will call this)<input name="phone" type="tel" required pattern="[6-9][0-9]{9}" maxLength={10} /></label>}
       <Fields business={business} emi={{}} />
       <label>More photos (up to 6, max 3 MB each)<input name="more_photos" type="file" multiple accept="image/jpeg,image/png,image/webp" /></label>
     </>

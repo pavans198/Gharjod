@@ -25,6 +25,15 @@ router.get('/mine', auth, safe(async (req, res) => {
   res.json({ phone: u.phone, verified: u.done === u.phone, code: codeFor(req.user.id, u.phone) });
 }));
 
+router.post('/phone', auth, safe(async (req, res) => {
+  const phone = String(req.body?.phone || '').trim();
+  if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ message: 'Enter a 10 digit mobile number' });
+  const [taken] = await pool.execute('SELECT id FROM users WHERE phone = ? AND id <> ?', [phone, req.user.id]);
+  if (taken.length) return res.status(409).json({ message: 'This number is on another account' });
+  await pool.execute('UPDATE users SET phone = ? WHERE id = ?', [phone, req.user.id]);
+  res.json({ ok: true });
+}));
+
 router.get('/pending', auth, admin, safe(async (req, res) => {
   const [rows] = await pool.execute("SELECT u.id, u.name, u.phone FROM users u LEFT JOIN phone_verified v ON v.user_id = u.id AND v.phone = u.phone WHERE v.user_id IS NULL AND u.phone <> '' AND EXISTS (SELECT 1 FROM properties p WHERE p.user_id = u.id)");
   res.json(rows.map(u => ({ ...u, code: codeFor(u.id, u.phone) })));
